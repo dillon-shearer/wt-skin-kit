@@ -35,6 +35,9 @@ button.on { background: var(--acc); border-color: var(--acc); }
 #label { position: absolute; left: 10px; top: 10px; font-size: 15px; font-weight: 600; background: rgba(16,17,20,0.72); padding: 4px 9px; border-radius: 4px; }
 #review .slot { padding: 6px 0 0; }
 #review .slot label { display: block; padding: 0 10px 3px; color: var(--dim); }
+#stores-legend { padding: 4px 10px 8px; font-size: 12px; }
+#stores-legend .st { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+#stores-legend .sw { display: inline-block; width: 14px; height: 14px; border: 1px solid #555; border-radius: 2px; flex: none; }
 body.preview #hud { display: none; }
 body.shot #panel, body.shot #views, body.shot #hud { display: none; }
 body.shot #label { font-size: 22px; }
@@ -2187,6 +2190,34 @@ function initPreview() {
   sub.className = "sub";
   sub.textContent = "Plane " + P.plane + ", design file designs/" + P.design + "/design.json. Drag to orbit, wheel to zoom, double click to reset. Write a note on any slot, then press Copy notes and save the JSON as a file.";
   box.appendChild(sub);
+  if (P.stores && P.stores.length) {
+    const lg = document.createElement("div");
+    lg.id = "stores-legend";
+    const lt = document.createElement("label");
+    lt.textContent = "Stores on this plane, by type";
+    lt.style.color = "var(--dim)";
+    lg.appendChild(lt);
+    P.stores.forEach(r => {
+      const row = document.createElement("div");
+      row.className = "st";
+      const sw = document.createElement("span");
+      sw.className = "sw";
+      sw.style.background = r.color;
+      row.appendChild(sw);
+      if (r.nose_color) {
+        const nw = document.createElement("span");
+        nw.className = "sw";
+        nw.style.background = r.nose_color;
+        row.appendChild(nw);
+      }
+      const t = document.createElement("span");
+      t.textContent = r.type + " (" + r.parts + "): " + (r.base ? "base " : "") + r.color + " " + r.finish +
+        (r.nose_color ? ", nose " + r.nose_color + " " + r.nose_finish + " on the front " + Math.round(r.nose_length * 100) + "%" : ", no nose color");
+      row.appendChild(t);
+      lg.appendChild(row);
+    });
+    box.appendChild(lg);
+  }
   const notes = {};
   P.slots.concat(["general"]).forEach(k => {
     const d = document.createElement("div");

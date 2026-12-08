@@ -112,6 +112,17 @@ WING_KEYS = {
     "surfaces": surfaces,
 }
 
+STORE_TYPES = ("missile", "bomb", "rocket", "drop_tank", "countermeasure_pod", "gun_pod", "targeting_pod", "pylon", "launcher")
+NOSE_LENGTH = 0.14
+
+STORE_LOOK = {
+    "color": color_or("base"),
+    "finish": one_of(*FINISHES),
+    "nose_color": color_or("off"),
+    "nose_finish": one_of(*FINISHES),
+    "nose_length": num(0.05, 0.5),
+}
+
 SLOTS = {
     "base": {
         "color": color,
@@ -169,12 +180,7 @@ SLOTS = {
         "set": one_of("few", "full"),
         "color": color_or("grey"),
     },
-    "stores": {
-        "color": color_or("base"),
-        "finish": one_of(*FINISHES),
-        "nose_color": color_or("off"),
-        "nose_finish": one_of(*FINISHES),
-    },
+    "stores": {t: STORE_LOOK for t in ("default",) + STORE_TYPES},
 }
 
 TOP = {
@@ -193,6 +199,7 @@ REQUIRED = {
     "motto": ("text", "color"),
     "stencils": ("set",),
     "stores": (),
+    **{f"stores.{t}": ("color",) for t in ("default",) + STORE_TYPES},
 }
 
 
@@ -321,6 +328,11 @@ def check(d):
                     raise DesignError("wing_underside.fill: must match wing_top.fill or be \"ghost\"")
             elif v != top.get(k, wing_default(k)):
                 raise DesignError(f"wing_underside.{k}: must match wing_top.{k} (the tools draw the same art on both)")
+    so = d.get("stores", "off")
+    if so != "off":
+        for t, look in so.items():
+            if look != "off" and "nose_length" in look and look.get("nose_color", "off") == "off":
+                raise DesignError(f"stores.{t}.nose_length: needs stores.{t}.nose_color")
     check_art(folder, arts)
     if not (folder / "DECISIONS.md").exists():
         raise DesignError(f"DECISIONS.md: missing in {folder.name}/")
@@ -474,12 +486,33 @@ def selections(d):
         S["extras.stencil_color"] = "grey" if c == "grey" else paint(c, "satin")
 
     so = d.get("stores", "off")
-    if so != "off":
-        c = so.get("color", "base")
-        if c != "base" or "finish" in so:
-            S["stores.body"] = paint(b["color"] if c == "base" else c, so.get("finish", b["finish"]))
-        nc = so.get("nose_color", "off")
+    if so != "off" and so.get("default", "off") != "off":
+        dl = so["default"]
+        c = dl.get("color", "base")
+        if c != "base" or "finish" in dl:
+            S["stores.body"] = paint(b["color"] if c == "base" else c, dl.get("finish", b["finish"]))
+        nc = dl.get("nose_color", "off")
         if nc != "off":
             S["stores.style"] = "noses"
-            S["stores.color"] = paint(nc, so.get("nose_finish", "satin"))
+            S["stores.color"] = paint(nc, dl.get("nose_finish", "satin"))
     return S
+
+
+def store_look(d, kind):
+    b = d["base"]
+    so = d.get("stores", "off")
+    look = "off"
+    if so != "off":
+        look = so.get(kind, "off") if kind in so else so.get("default", "off")
+    if look == "off":
+        look = {"color": "base"}
+    c = look.get("color", "base")
+    nc = look.get("nose_color", "off")
+    return {
+        "color": b["color"] if c == "base" else c,
+        "base_color": c == "base" and "finish" not in look,
+        "finish": look.get("finish", b["finish"]),
+        "nose_color": None if nc == "off" else nc,
+        "nose_finish": look.get("nose_finish", "satin"),
+        "nose_length": look.get("nose_length", NOSE_LENGTH),
+    }

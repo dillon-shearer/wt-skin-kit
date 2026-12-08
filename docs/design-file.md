@@ -18,6 +18,7 @@ Examples: [designs/example/](../designs/example/) (the smallest useful design) a
 ```sh
 python scripts/design.py --check <design>          # exit 0: good; exit 1: prints the bad slot or key
 python scripts/build.py <plane> --design <design> --no-render
+python scripts/stores.py <plane>                     # find the plane's stores and pylons, write their types
 python scripts/picker.py --design <design>          # the 3D picker, starting from this design
 ```
 
@@ -82,7 +83,7 @@ Any other top key is refused as an unknown slot.
 
 ### `base` (required)
 
-The paint over the whole plane and its pylons.
+The paint over the whole plane, and over every store whose look in `stores` is `base`.
 
 | Key | Values | Default |
 |---|---|---|
@@ -195,17 +196,72 @@ Small service markings: NO STEP on the wings, RESCUE by the canopy; `full` adds 
 
 ### `stores`
 
-Missiles, bombs, rockets, drop tanks and other parts the plane file lists as stores. One look for every
-store for now.
+Missiles, bombs, rockets, drop tanks, pods, pylons and launchers: every part in the plane file's `parts`
+list. Each part has a `type` there (written by `python scripts/stores.py <plane>`, see below), and each
+type takes its own look. The slot holds one key per type; `default` is used for every type not named.
+
+| Key | What |
+|---|---|
+| `default` | The look of every store type not named below |
+| `missile` | Air-to-air and guided air-to-ground missiles |
+| `bomb` | Bombs, guided bombs (the seeker is often its own texture, so a nose color lands on the seeker only) and bomb fuzes |
+| `rocket` | Unguided rockets and rocket pods |
+| `drop_tank` | Drop tanks |
+| `countermeasure_pod` | BOL rails, chaff and flare pods, flare dispensers, jammer pods |
+| `gun_pod` | Gun pods and gun fairings |
+| `targeting_pod` | Targeting and sensor pods |
+| `pylon` | Pylons |
+| `launcher` | Missile rails, rocket and bomb launchers, bomb racks |
+
+Each type is an object of these keys, or `"off"` (the base paint):
 
 | Key | Values | Default |
 |---|---|---|
-| `color` | color, or `base` | `base` |
-| `finish` | finish of the store body | the base finish |
-| `nose_color` | color of the front 14% of each store, or `off` | `off` |
+| `color` | color, or `base` (the base color) (required) | |
+| `finish` | finish of the body | the base finish |
+| `nose_color` | color of the front of the part, or `off` | `off` |
 | `nose_finish` | finish of the nose | `satin` |
+| `nose_length` | 0.05 to 0.5: how much of the part's length, from the front, takes the nose color. Needs `nose_color` | 0.14 |
 
-Pylons, launchers and parts marked `"store": false` in the plane file always take the base paint.
+A slot without `default` gives unnamed types the base paint; no `stores` slot at all gives every part the
+base paint. The nose is measured along the part's own model from its front; on a part that is a texture of
+the plane model (pylons, launchers, most pods), along every piece of the plane that uses that texture.
+
+Plane file parts:
+
+- `type` is one of the slot keys above except `default`. `stores.py` sets it; a hand-set `type` is kept.
+- A part without a `type` (inner structure, fairings) takes the base paint, unless it is a separate model
+  (not the plane's own `model`) or has `"store": true`: then it takes the `default` look.
+- `"store": false` always gives the base paint, whatever the type.
+
+Devil Company:
+
+```json
+"stores": {
+  "default": {"color": "base", "nose_color": "#9e1b22", "nose_finish": "satin"},
+  "countermeasure_pod": {"color": "base"},
+  "gun_pod": {"color": "base"},
+  "targeting_pod": {"color": "base"},
+  "pylon": {"color": "base"},
+  "launcher": {"color": "base"}
+}
+```
+
+#### Finding a plane's stores
+
+```sh
+python scripts/stores.py <plane>              # or a path to a plane file; --dry-run prints only
+```
+
+It reads `gamedata/flightmodels/<plane>.blk` (or the plane file's `flight_model` name) and every weapon
+file it names from `aces.vromfs.bin` with `wt-unpack`, follows containers to the weapons inside them, and
+extracts each store mesh missing under `models/` from `aces.grp`, or `aircrafts/air.grp`. Every texture of
+those meshes, and every texture of the plane model that is not the main skin, the cockpit, the seat, the
+inner structure, glass or flame, becomes a part with a type. It prints each part with its type and source,
+the textures it could not classify (written without a type, so they take the base paint) and the textures
+it left out. Parts already in the plane file stay in place and keep their keys; new parts are added after
+them. It needs the game installed and `tools/wt-unpack` built (see [notes-from-dwd.md](notes-from-dwd.md)),
+and it only reads the game folder.
 
 ## What `--check` refuses
 
@@ -218,6 +274,7 @@ It exits 1 and prints the first problem, naming the slot or key:
 - an `id` used twice across the folder's SVG files, or one the tools have taken;
 - `wing_underside` that differs from `wing_top` in anything but `fill`;
 - kill marks without lettering;
+- a store type with `nose_length` but no `nose_color`;
 - no `DECISIONS.md` in the folder.
 
 ## Example

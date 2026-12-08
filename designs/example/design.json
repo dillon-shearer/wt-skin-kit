@@ -1,6 +1,6 @@
 {
   "name": "Example",
-  "version": 1,
+  "version": 2,
   "skin_name": "Example-{plane}",
   "base": {"color": "#4a5560", "finish": "satin"},
   "fin": {"art": "fin.svg#arrow", "color": "#f0c419", "size": 1.2},
@@ -8,5 +8,10 @@
     "lettering": {"text": "EXAMPLE", "font": "Bahnschrift", "color": "#f0f0f0"}
   },
   "wing_tips": "#f0c419",
-  "tailplane_tips": "#f0c419"
+  "tailplane_tips": "#f0c419",
+  "stores": {
+    "default": {"color": "base"},
+    "missile": {"color": "#f0f0f0", "finish": "gloss", "nose_color": "#f0c419", "nose_length": 0.1},
+    "drop_tank": {"color": "#f0c419", "finish": "satin"}
+  }
 }

@@ -415,11 +415,41 @@ def model_xrange(model):
     return float(xs.min()), float(xs.max())
 
 
-def bake_part(part, cfg, ex, dest):
+FINISH = {"matte": (0.85, 0), "satin": (0.55, 0), "gloss": (0.12, 0), "metallic": (0.3, 1), "chrome": (0.05, 1), "candy": (0.1, 0.55)}
+
+
+def finish_spec(hex_, fin):
+    return {"hex": hex_, "rough": FINISH[fin][0], "metal": FINISH[fin][1]}
+
+
+def part_kind(part, cfg):
+    models = part["model"] if isinstance(part["model"], list) else [part["model"]]
+    if part.get("store") is False:
+        return None
+    if part.get("type"):
+        if part["type"] not in designfile.STORE_TYPES:
+            raise SystemExit(f"part {part['name']}: unknown type {part['type']!r}; use one of {', '.join(designfile.STORE_TYPES)}")
+        return part["type"]
+    return "default" if part.get("store", models[0] != cfg["model"]) else None
+
+
+def part_paint(part, cfg, ex, d):
+    kind = part_kind(part, cfg)
+    if kind is None:
+        return None, ex["base"], None, 1.0
+    look = designfile.store_look(d, kind)
+    body = ex["base"] if look["base_color"] else finish_spec(look["color"], look["finish"])
+    nose = finish_spec(look["nose_color"], look["nose_finish"]) if look["nose_color"] else None
+    return kind, body, nose, round(1.0 - look["nose_length"], 6)
+
+
+def bake_part(part, cfg, ex, dest, d):
     stem = part["name"].lower()
+    part = dict(part, model=part.get("model", cfg["model"]))
     models = part["model"] if isinstance(part["model"], list) else [part["model"]]
     tex = part.get("tex", f"{stem}_c").lower()
-    is_store = part.get("store", models[0] != cfg["model"]) and (ex["selections"]["stores.style"] == "noses" or ex["selections"]["stores.body"] != "black")
+    kind, body, nose, start = part_paint(part, cfg, ex, d)
+    is_store = nose is not None
     meshes, normal_png = [], None
     for m in models:
         g = ROOT / "models" / m / f"{m}.gltf"
@@ -445,8 +475,8 @@ def bake_part(part, cfg, ex, dest):
     tri, pix, bary = livery.rasterize(U, W, H)
     s = np.einsum("fk,fk->f", bary, S[tri])
     n = len(pix)
-    base, st = (ex.get("store_body", ex["base"]) if is_store else ex["base"]), ex["store"]
-    a = np.clip((s - 0.86) / 0.005, 0, 1) if is_store and ex["selections"]["stores.style"] == "noses" else np.zeros(n, np.float32)
+    base, st = body, (nose or body)
+    a = np.clip((s - start) / 0.005, 0, 1) if is_store else np.zeros(n, np.float32)
     a = (a * a * (3 - 2 * a)).astype(np.float32)
     bc, sc = livery.hex_rgb(base["hex"]), livery.hex_rgb(st["hex"])
     col = bc[None, :] + (sc - bc)[None, :] * a[:, None]
@@ -460,7 +490,7 @@ def bake_part(part, cfg, ex, dest):
     out[..., :3] = np.clip(np.rint(np.stack([r_, g_, b_], -1) + detail[..., None]), 0, 255).astype(np.uint8)
     livery.save_like(out, "RGBA", dest / f"{stem}.tga")
     entries = [f'replace_tex{{\n  from:t="{tex}*"\n  to:t="{stem}.tga"\n}}\n']
-    what = f"store, nose color on {int((a > 0.5).sum())} fragments" if is_store else "plain base"
+    what = ("plain base" if kind is None else f"{kind.replace('_', ' ')}, {'base paint' if body is ex['base'] else body['hex']}") + (f", nose color on {int((a > 0.5).sum())} fragments" if is_store else "")
     if normal_png and (model_dir / normal_png).exists():
         ntex = normal_png[:-len("_normal.png")]
         write_normal(model_dir, normal_png, (W, H), ro, me, None, dest / f"{ntex}.tga")
@@ -526,7 +556,7 @@ def build(jet, design_name, out_root, work_root):
     for part in cfg.get("parts", []):
         if isinstance(part, str):
             part = {"name": part, "model": cfg["model"]}
-        extra += bake_part(part, cfg, ex, dest)
+        extra += bake_part(part, cfg, ex, dest, d)
     text = blk.read_text(encoding="utf-8", errors="replace")
     if extra:
         text = text.rstrip("\n") + "\n\n" + "\n".join(extra)

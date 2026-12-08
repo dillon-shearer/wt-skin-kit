@@ -7,6 +7,10 @@ saying so, in words, on a ticket.
 
 ## Changes
 
+- 2026-12-08, version 2: stores slot split by store type. Look unchanged: missiles, bombs, rockets and
+  drop tanks black with red noses; pylons, launchers, gun pods, countermeasure pods and targeting pods plain
+  black. The MiG-21 Bison color and store TGAs build to the same sha256 as version 1. Asked by the
+  operator (ticket #10).
 - 2026-12-08, version 1: moved from the picker JSON (`devil-company.json`, picker format 3) to
   `design.json`. Look unchanged: the color TGAs of the MiG-21 Bison and Gripen C build to the same sha256
   as before. Asked by the operator (ticket #7).
