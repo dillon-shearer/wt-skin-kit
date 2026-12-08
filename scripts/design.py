@@ -4,6 +4,7 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -13,12 +14,12 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+import designfile
 import livery
 import picker
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-ART = ROOT / "designs" / "devil-company"
 CHROME = [Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"), Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")]
 BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.0\blender.exe")
 LAYERS = ("top", "bottom", "left", "right")
@@ -29,6 +30,8 @@ window.exportDecals = function (design, res) {
   if (!ARTP.shield) loadArt();
   Object.assign(S, PRESETS.devil);
   Object.keys(design.selections || {}).forEach(k => { if (KEYS.indexOf(k) >= 0) S[k] = design.selections[k]; });
+  const missing = Object.keys(design.selections || {}).filter(k => KEYS.indexOf(k) < 0);
+  if (missing.length) throw new Error("the picker has no keys " + missing.join(", "));
   const pl = PLANES[0];
   const src = buildDecals.toString();
   if ((src.match(/2048/g) || []).length !== 2) throw new Error("buildDecals no longer sizes its canvases with 2048");
@@ -43,6 +46,10 @@ window.exportDecals = function (design, res) {
     pitot: spec(ref(S["tips.pitot_color"])),
     nozzle: spec(ref(S["tips.nozzle_color"], S["base.finish"])),
     store: spec(ref(S["stores.color"])),
+    store_body: spec(ref(S["stores.body"])),
+    wing_tip: spec(ref(S["tips.wing_color"])),
+    tail_tip: spec(ref(S["tips.tail_color"])),
+    tip_boxes: { wing: S["tips.wing"] === "on" ? r.geo.wingTip || null : null, tail: S["tips.tail"] === "on" ? r.geo.tailTip || null : null },
     panel: { hidden: 0, faint: 2, current: 5, strong: 14, inked: -9 }[S["base.panel_lines"]],
     weathering: parseFloat(S["base.weathering"]),
     selections: S,
@@ -55,8 +62,10 @@ window.exportDecals = function (design, res) {
 UNSUPPORTED = {
     "base.texture": "none",
     "base.fade": "none",
-    "tips.wing": "off",
-    "tips.tail": "off",
+    "tips.wing_pattern": "solid",
+    "tips.wing_width": 1,
+    "tips.tail_pattern": "solid",
+    "tips.tail_width": 1,
     "tips.nose_pattern": "solid",
     "tips.nose_width": 1,
     "extras.antiglare": "none",
@@ -85,13 +94,13 @@ def cdp_eval(ws, expr, msg_id):
             return res.get("result", {}).get("value")
 
 
-def export_layers(jet, design, work, res):
+def export_layers(jet, design, work, res, art):
     import websocket
     spec = next((p for p in picker.PLANES if p["id"] == jet), {"id": jet, "name": jet})
     log(f"{jet}: packing the picker plane data")
     data = picker.plane_data(spec)
     html = (HERE / "picker.html").read_text(encoding="utf-8")
-    blob = "window.PLANES = " + json.dumps([data], separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(picker.art()) + ";"
+    blob = "window.PLANES = " + json.dumps([data], separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(art) + ";\nwindow.START = " + json.dumps(design["selections"]) + ";"
     html = html.replace("window.PLANES = [];\nwindow.ART = null;", blob, 1)
     if html.count("</body>") != 1:
         raise SystemExit("picker.html: expected one </body>")
@@ -303,6 +312,18 @@ def bake_main(cfg, ex, layers, tmpl, game_c, model_dir, gltf, prefix):
     apply_layers(pos, ng, ex, layers, depths, col, rough, metal, cover, painted)
     del ng
 
+    for what in ("wing", "tail"):
+        tb = ex["tip_boxes"].get(what)
+        if not tb:
+            continue
+        sp = ex[f"{what}_tip"]
+        a = (pos[:, 0] >= tb["x"][0]) & (pos[:, 0] <= tb["x"][1]) & (pos[:, 2] >= tb["z"][0]) & (pos[:, 2] <= tb["z"][1]) & (np.abs(pos[:, 1]) >= tb["tip"] - tb["width"])
+        col[a] = livery.hex_rgb(sp["hex"])
+        rough[a] = sp["rough"]
+        metal[a] = sp["metal"]
+        cover[a] = 1.0
+        log(f"{prefix}: {tb.get('what', what + ' tips')}, {int(a.sum())} fragments")
+
     acc = cfg.get("accents", [])
     nb = next((a for a in acc if "nose" in a.get("what", "")), None)
     pb = next((a for a in acc if "pitot" in a.get("what", "")), None)
@@ -385,7 +406,7 @@ def bake_part(part, cfg, ex, dest):
     stem = part["name"].lower()
     models = part["model"] if isinstance(part["model"], list) else [part["model"]]
     tex = part.get("tex", f"{stem}_c").lower()
-    is_store = part.get("store", models[0] != cfg["model"]) and ex["selections"]["stores.style"] == "noses"
+    is_store = part.get("store", models[0] != cfg["model"]) and (ex["selections"]["stores.style"] == "noses" or ex["selections"]["stores.body"] != "black")
     meshes, normal_png = [], None
     for m in models:
         g = ROOT / "models" / m / f"{m}.gltf"
@@ -411,8 +432,8 @@ def bake_part(part, cfg, ex, dest):
     tri, pix, bary = livery.rasterize(U, W, H)
     s = np.einsum("fk,fk->f", bary, S[tri])
     n = len(pix)
-    base, st = ex["base"], ex["store"]
-    a = np.clip((s - 0.86) / 0.005, 0, 1) if is_store else np.zeros(n, np.float32)
+    base, st = (ex.get("store_body", ex["base"]) if is_store else ex["base"]), ex["store"]
+    a = np.clip((s - 0.86) / 0.005, 0, 1) if is_store and ex["selections"]["stores.style"] == "noses" else np.zeros(n, np.float32)
     a = (a * a * (3 - 2 * a)).astype(np.float32)
     bc, sc = livery.hex_rgb(base["hex"]), livery.hex_rgb(st["hex"])
     col = bc[None, :] + (sc - bc)[None, :] * a[:, None]
@@ -426,7 +447,7 @@ def bake_part(part, cfg, ex, dest):
     out[..., :3] = np.clip(np.rint(np.stack([r_, g_, b_], -1) + detail[..., None]), 0, 255).astype(np.uint8)
     livery.save_like(out, "RGBA", dest / f"{stem}.tga")
     entries = [f'replace_tex{{\n  from:t="{tex}*"\n  to:t="{stem}.tga"\n}}\n']
-    what = f"store, red nose on {int((a > 0.5).sum())} fragments" if is_store else "plain base"
+    what = f"store, nose color on {int((a > 0.5).sum())} fragments" if is_store else "plain base"
     if normal_png and (model_dir / normal_png).exists():
         ntex = normal_png[:-len("_normal.png")]
         write_normal(model_dir, normal_png, (W, H), ro, me, None, dest / f"{ntex}.tga")
@@ -435,11 +456,13 @@ def bake_part(part, cfg, ex, dest):
     return entries
 
 
-def build(jet, design_path, out_root, work_root):
+def build(jet, design_name, out_root, work_root):
     cfg = json.loads((ROOT / "planes" / f"{jet}.json").read_text(encoding="utf-8"))
-    design = json.loads(design_path.read_text(encoding="utf-8"))
+    d = designfile.load(design_name)
+    design = {"selections": designfile.selections(d)}
     check_design(design["selections"])
-    name = design["selections"]["scope.name"].replace("[plane_name]", jet).replace("{jet}", jet)
+    log(f"design {d['name']} version {d['version']} from {d['_folder'].name}/design.json")
+    name = d["skin_name"].replace("{plane}", jet)
     if name.lower().startswith("template_"):
         raise SystemExit("the skin name must not start with template_")
     prefix = cfg["prefix"].lower()
@@ -475,7 +498,7 @@ def build(jet, design_path, out_root, work_root):
     lo, hi = P.reshape(-1, 3).min(0), P.reshape(-1, 3).max(0)
     res = int(np.ceil((max(hi[0] - lo[0], hi[1] - lo[1]) + 0.6) / tsz))
     del P, N, U
-    ex, layers = export_layers(jet, design, work, res)
+    ex, layers = export_layers(jet, design, work, res, designfile.art(d))
     log(f"{jet}: decal layers at {ex['k']:.1f} px/m (texel {tsz * 1000:.1f} mm)")
 
     out, rough, metal, keep, normal_png = bake_main(cfg, ex, layers, tmpl, game_c, model_dir, gltf, prefix)
@@ -514,20 +537,33 @@ def render(cfg, skin, out):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="design.py", description="Build a picker design (default: the jet file's design, e.g. the locked Devil Company JSON) for one jet, render it and write the contact sheet.")
-    p.add_argument("jet", help="jet name: planes/<jet>.json and templates/<jet>/")
-    p.add_argument("--design", help="picker JSON: a name in designs/devil-company/ or a path; default the jet file's design")
+    p = argparse.ArgumentParser(prog="design.py", description="Build a design (designs/<design>/design.json; default: the plane file's design) for one plane, render it and write the contact sheet. With --check, only check a design file.")
+    p.add_argument("jet", nargs="?", help="plane name: planes/<plane>.json and templates/<plane>/")
+    p.add_argument("--check", metavar="DESIGN", help="check designs/<DESIGN>/design.json (or a folder or design.json path) and exit 0 if it is good, 1 naming the bad key")
+    p.add_argument("--design", help="a design name in designs/, or a folder or design.json path; default the plane file's design")
     p.add_argument("--out", default=str(ROOT / "out" / "skins"), help="parent folder for the skin")
     p.add_argument("--renders", default=str(ROOT / "out" / "renders"), help="parent folder for the renders and contact sheet")
     p.add_argument("--no-render", action="store_true", help="build the skin only")
     p.add_argument("--install", action="store_true", help="also copy the skin to War Thunder's UserSkins")
     a = p.parse_args()
+    if a.check:
+        try:
+            d = designfile.load(a.check)
+        except designfile.DesignError as e:
+            print(f"{a.check}: {e}")
+            sys.exit(1)
+        print(f"{a.check}: good, {d['name']} version {d['version']}")
+        return
+    if not a.jet:
+        p.error("give a plane name, or --check <design>")
     cfg = json.loads((ROOT / "planes" / f"{a.jet}.json").read_text(encoding="utf-8"))
     d = a.design or cfg.get("design")
     if not d:
         raise SystemExit(f"planes/{a.jet}.json names no design; pass --design")
-    design_path = Path(d) if Path(d).suffix == ".json" else ART / f"{d}.json"
-    dest, name, cfg = build(a.jet, design_path, Path(a.out).resolve(), ROOT / "out" / "design")
+    try:
+        dest, name, cfg = build(a.jet, d, Path(a.out).resolve(), ROOT / "out" / "design")
+    except designfile.DesignError as e:
+        raise SystemExit(f"{d}: {e}")
     if not a.no_render:
         render(cfg, dest, Path(a.renders).resolve() / a.jet)
     if a.install:

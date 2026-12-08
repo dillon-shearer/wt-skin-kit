@@ -229,8 +229,8 @@ list for later work.
 | Airframe packed normal map (`_n`) with own smoothness and metalness | Yes [Wiki] | Yes |
 | Normal map named after another variant | Yes (template) | Yes (`normal` key in the plane file) |
 | Size larger than the template | Yes [DWD] | Yes (`size` key) |
-| Free choice of colors and finishes (any color, flat to gloss, metallic) | Yes [Wiki] | Partly: only what the picker design offers; one base finish, no free per-area finish |
-| Patterned base (camouflage, texture, fade) | Yes, any texture [Wiki] | No: `design.py` stops on a base texture, fade or tips |
+| Free choice of colors and finishes (any color, flat to gloss, metallic) | Yes [Wiki] | Partly: any color and finish per slot of the design file ([design-file.md](design-file.md)); no free per-area finish |
+| Patterned base (camouflage, texture, fade) | Yes, any texture [Wiki] | No: `design.py` stops on a base texture or fade |
 | Custom normal detail (new panel lines, rivets, raised art) | Yes, normal channels [Wiki] | Partly: keeps and lightens the game's own panel lines, adds none |
 | TGA output | Yes [Wiki] | Yes |
 | DDS output (smaller files) | Yes, recommended [Wiki] | No |

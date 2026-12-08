@@ -125,6 +125,7 @@ const SCHEMA = [
     { k: "bones", label: "Wing bones", opts: [["loud", "In the second tone (v1)"], ["quiet", "Quiet: a shade darker than the membrane (v2)"], ["gloss", "Gloss only, same color (?)"], ["none", "No bones"]], dc: "loud", cur: "loud" },
     { k: "head", label: "Head", opts: [["wedge", "Wedge snout (current)"], ["horned", "Long horned head"], ["crested", "Crested, frilled"], ["jaws", "Open jaws"]], dc: "horned", cur: "wedge" },
     { k: "horns", label: "Horns", opts: [["swept", "Swept back (current)"], ["curled", "Curled"], ["long", "Long and straight"], ["none", "None"]], dc: "long", cur: "swept" },
+    { k: "art", label: "Wing art from the design's SVG (element id)", type: "text", dc: "", cur: "" },
     { k: "tail_end", label: "Tail end", opts: [["spade", "Diamond spade (current)"], ["arrow", "Arrow head"], ["trident", "Trident, Devil Company (redrawn in v2)"], ["split", "Forked"], ["none", "Plain point"]], dc: "trident", cur: "spade" }
   ]},
   { id: "coverage", title: "Dragon coverage", fields: [
@@ -132,6 +133,7 @@ const SCHEMA = [
     { k: "body", label: "Body", opts: [["current", "Current length"], ["spine", "Along the whole spine"], ["none", "No body: wings only, the same on every plane (v3)"], ["fixed", "Fixed body: the same shape on every plane, scaled to the wingspan (v3)"]], dc: "spine", cur: "current" },
     { k: "fin_tail", label: "Tail up the fin", opts: [["off", "No"], ["on", "Yes, up the fin leading edge"]], dc: "off", cur: "off" },
     { k: "canards", label: "On the canards", opts: [["off", "No"], ["on", "Yes (Gripen; the others have none)"]], dc: "on", cur: "off" },
+    { k: "tailplanes", label: "On the tailplanes", opts: [["off", "No"], ["on", "Yes"]], dc: "off", cur: "off" },
     { k: "underside", label: "On the underside", opts: [["none", "No (current)"], ["same", "Same dragon underneath"], ["ghost", "Ghost dragon underneath (gloss only)"]], dc: "none", cur: "none" },
     { k: "sides", label: "On the fuselage sides", opts: [["none", "No (current)"], ["claws", "Claw marks behind the cockpit"], ["scales", "Scale band along the sides (?)"]], dc: "none", cur: "none" }
   ]},
@@ -151,6 +153,7 @@ const SCHEMA = [
     { k: "emblem", label: "Fin emblem", opts: [["emblem", "The emblem above"], ["zero", "Current slashed-zero shield"], ["none", "None"]], dc: "emblem", cur: "zero" },
     { k: "size", label: "Emblem size", type: "range", min: 0.5, max: 2.2, step: 0.05, dc: 1.6, cur: 1 },
     { k: "position", label: "Emblem position", opts: [["center", "Centered (current)"], ["high", "Higher"], ["low", "Lower"], ["fit", "Fitted inside each fin's outline, same on every plane (v3)"]], dc: "center", cur: "center" },
+    { k: "faces", label: "Emblem on", opts: [["both", "Both sides"], ["left", "Left side only"], ["right", "Right side only"]], dc: "both", cur: "both" },
     { k: "tip", label: "Fin tip", opts: REFS_NONE, dc: "main", cur: "none" },
     { k: "tip_height", label: "Fin tip height (m)", type: "range", min: 0.1, max: 0.8, step: 0.05, dc: 0.3, cur: 0.3 },
     { k: "band", label: "Fin band", opts: [["none", "None"], ["main", "Main color"], ["accent", "Accent color"], ["trim", "Trim color"], ["labyrinth", "Labyrinth band in main color"]], dc: "none", cur: "none" },
@@ -201,13 +204,15 @@ const SCHEMA = [
     { k: "motto", label: "Motto", opts: [["none", "None (current)"], ["sword", "THE SWORD, OUR ORATOR (Marlowe motto)"], ["custom", "Custom text"]], dc: "none", cur: "none" },
     { k: "motto_text", label: "Custom motto", type: "text", dc: "THE SWORD, OUR ORATOR", cur: "THE SWORD, OUR ORATOR" },
     { k: "motto_place", label: "Motto place", opts: [["fin", "On the fin under the emblem"], ["side", "Under the pilot marking"], ["wings", "Split on the wing backs, reads from the chase camera (v2)"], ["wings_fin", "Wing backs and the fin (v2)"]], dc: "fin", cur: "fin" },
+    { k: "motto_font", label: "Motto font", opts: FONTS, dc: "Castellar", cur: "Castellar" },
     { k: "motto_cross", label: "Motto over the dragon", opts: [["cut", "Cut out of the dragon where they cross (v2)"], ["over", "Motto color everywhere"]], dc: "cut", cur: "cut" },
     { k: "motto_size", label: "Wing motto size", type: "range", min: 0.5, max: 1.6, step: 0.05, dc: 1, cur: 1 },
     { k: "motto_color", label: "Motto color", opts: REFS, dc: "main", cur: "white" }
   ]},
   { id: "stores", title: "Stores and pylons", fields: [
     { k: "style", label: "Stores", opts: [["plain", "Plain base (current)"], ["noses", "Accent noses"], ["bands", "Accent bands"]], dc: "noses", cur: "plain" },
-    { k: "color", label: "Store accent color", opts: REFS, dc: "main", cur: "white" }
+    { k: "color", label: "Store accent color", opts: REFS, dc: "main", cur: "white" },
+    { k: "body", label: "Store body color", opts: REFS, dc: "black", cur: "black" }
   ]},
   { id: "scope", title: "Scope", fields: [
     { k: "planes", label: "Update", opts: [["all", "All planes with a template_* folder in UserSkins: Bison, F-5E, Su-30MKK, Gripen C"], ["new", "Only new planes (Gripen and later)"]], dc: "all", cur: "all" },
@@ -267,7 +272,8 @@ function withFinish(sp, fin) {
 }
 function ref(name, fin) {
   let sp;
-  if (name === "main" || name === "accent") sp = palSpec(name);
+  if (typeof name === "string" && name[0] === "#") { const parts = name.split(":"), f = FINISH[parts[1]] ? parts[1] : "satin"; sp = { hex: parts[0], rough: FINISH[f][0], metal: FINISH[f][1], finish: f }; }
+  else if (name === "main" || name === "accent") sp = palSpec(name);
   else if (name === "trim") sp = trimSpec();
   else if (name === "black") { const b = baseSpec(); sp = b; }
   else sp = fixedSpec(name);
@@ -409,7 +415,7 @@ const ARTP = {};
 function loadArt() {
   if (!ART) return;
   const parser = new DOMParser();
-  ["devil", "insignia", "kill", "dragon"].filter(name => ART[name]).forEach(name => {
+  Object.keys(ART).forEach(name => {
     const doc = parser.parseFromString(ART[name], "image/svg+xml");
     doc.querySelectorAll("[id]").forEach(el => {
       if (el.id === "preview") return;
@@ -444,6 +450,7 @@ function planeGeo(pl) {
   geo.TE = y => lerpTable(wst, y, 2);
   geo.LEs = y => { let t = 0; for (let i = -6; i <= 6; i++) t += geo.LE(Math.min(Math.max(y + i * 0.05, geo.root), geo.tip)); return t / 13; };
   geo.front = ol.front ? ol.front.st.slice().sort((a, b) => a[0] - b[0]) : null;
+  geo.rear = ol.rear ? ol.rear.st.slice().sort((a, b) => a[0] - b[0]) : null;
   geo.spine = ol.spine;
   geo.fin = ol.fin;
   const tips = m.wingtips || [];
@@ -708,8 +715,8 @@ function wingCanon() {
 function wingMapper(geo, pose, span, surf) {
   const sc = geo.scale;
   let LE, TE, yr, yt;
-  if (surf === "front") {
-    const st = geo.front;
+  if (surf !== "wing") {
+    const st = surf === "front" ? geo.front : geo.rear;
     LE = y => lerpTable(st, y, 1); TE = y => lerpTable(st, y, 2);
     yr = st[0][0] + 0.05; yt = st[st.length - 1][0] - 0.12 * sc;
   } else {
@@ -721,7 +728,7 @@ function wingMapper(geo, pose, span, surf) {
     const cur = Math.min(0.94 * L, lim);
     yt = span === "full" ? lim : span === "large" ? cur + (lim - cur) * 0.55 : cur;
   }
-  const mLE = (surf === "front" ? 0.05 : 0.12) * sc, mTE = (surf === "front" ? 0.04 : 0.07) * sc;
+  const mLE = (surf !== "wing" ? 0.05 : 0.12) * sc, mTE = (surf !== "wing" ? 0.04 : 0.07) * sc;
   const ys = []; for (let i = 0; i <= 20; i++) ys.push(yr + (yt - yr) * i / 20);
   let x0 = 0, C = 0;
   if (pose === "straight") {
@@ -735,8 +742,8 @@ function wingMapper(geo, pose, span, surf) {
   return (u, v) => {
     const y = yr + u * (yt - yr);
     let x;
-    if (pose === "fitted" || surf === "front") { const le = LE(y) - mLE, te = TE(y) + mTE; x = le - v * (le - te); }
-    else if (pose === "swept") x = (surf === "front" ? LE(y) : leLine(y)) - mLE - v * C;
+    if (pose === "fitted" || surf !== "wing") { const le = LE(y) - mLE, te = TE(y) + mTE; x = le - v * (le - te); }
+    else if (pose === "swept") x = (surf !== "wing" ? LE(y) : leLine(y)) - mLE - v * C;
     else x = x0 - v * C;
     return [x, y];
   };
@@ -919,6 +926,7 @@ function drawSeraph(geo, pt, surface) {
   const ew = Math.max(S["fill.edge_width"], 0.5) * 0.01 * pt.k;
   const maps = [wingMapper(geo, "fitted", S["coverage.span"], "wing")];
   if (S["coverage.canards"] === "on" && geo.front) maps.push(wingMapper(geo, "fitted", "full", "front"));
+  if (S["coverage.tailplanes"] === "on" && geo.rear) maps.push(wingMapper(geo, "fitted", "full", "rear"));
   const feathers = seraphCanon();
   pt.both(ctx => { ctx.save(); ctx.clip(planformClip(geo, pt)); });
   const sc = geo.scale, yl = geo.tip - 0.25 * sc, ys = [];
@@ -939,6 +947,36 @@ function drawSeraph(geo, pt, surface) {
       if (f.rachis) pt.stroke(pt.worldPath([W(f.rachis)], false), es, ew * 0.7, 0.9);
     });
     if (mi === 0) pt.both(ctx => ctx.restore());
+  }));
+  pt.both(ctx => ctx.restore());
+  return null;
+}
+function drawWingArt(geo, pt, surface) {
+  const a = ARTP[S["shape.art"]];
+  if (!a) throw new Error("wing art " + S["shape.art"] + " is not in the design's SVG files");
+  let c1 = ref(S["fill.color"], S["fill.finish"]);
+  if (S["fill.fill"] === "ghost" || surface === "ghost") {
+    const b = baseSpec();
+    const gl = b.finish === "gloss" || b.finish === "chrome" || b.finish === "candy" ? FINISH.matte : FINISH.gloss;
+    c1 = { hex: b.hex, rough: gl[0], metal: b.metal, ghost: true };
+  }
+  const es = S["fill.edge"] !== "none" ? ref(S["fill.edge"]) : null;
+  const ew = Math.max(S["fill.edge_width"], 0.5) * 0.01 * pt.k;
+  const maps = [wingMapper(geo, "fitted", S["coverage.span"], "wing")];
+  if (S["coverage.canards"] === "on" && geo.front) maps.push(wingMapper(geo, "fitted", "full", "front"));
+  if (S["coverage.tailplanes"] === "on" && geo.rear) maps.push(wingMapper(geo, "fitted", "full", "rear"));
+  const dens = poly => { const o = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2)); for (let s = 0; s < n; s++) o.push([p[0] + (q[0] - p[0]) * s / n, p[1] + (q[1] - p[1]) * s / n]); } return o; };
+  const fills = a.fills.map(d => flatten(d, 12).map(dens)), cuts = a.cuts.map(d => flatten(d, 12).map(dens));
+  pt.both(ctx => { ctx.save(); ctx.clip(planformClip(geo, pt)); });
+  maps.forEach(mp => [1, -1].forEach(sg => {
+    const W = polys => polys.map(pts => pts.map(([x, y]) => { const p = mp(Math.min(Math.max(x / 100, 0), 1), Math.min(Math.max(y / 100, 0), 1)); return [p[0], sg * p[1]]; }));
+    fills.forEach(polys => {
+      const path = pt.worldPath(W(polys));
+      if (c1.ghost) pt.both((ctx, w) => { if (w !== "c") return; ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.fill(path, "evenodd"); ctx.restore(); });
+      pt.fill(path, c1, 0.9, "evenodd");
+      if (es) pt.stroke(path, es, ew, 0.9);
+    });
+    cuts.forEach(polys => pt.erase(pt.worldPath(W(polys))));
   }));
   pt.both(ctx => ctx.restore());
   return null;
@@ -966,7 +1004,7 @@ function drawWingMotto(geo, pt) {
     const caps = halves.map(([sg, txt]) => {
       let A = pt.proj.f(geo.TE(y0), sg * y0, 0), B = pt.proj.f(geo.TE(y1), sg * y1, 0);
       const len = Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.94;
-      return Math.min(len / (drawText(probe, txt, "Castellar", 100, false) / 100), 0.22 * sc * k * msize);
+      return Math.min(len / (drawText(probe, txt, S["extras.motto_font"], 100, false) / 100), 0.22 * sc * k * msize);
     });
     const cap = Math.min(...caps);
     const margin = Math.max(0.12 * sc, hinge(y0, y1) + 0.06 * sc);
@@ -984,9 +1022,9 @@ function drawWingMotto(geo, pt) {
     let A = pt.proj.f(geo.TE(y0), sg * y0, 0), B = pt.proj.f(geo.TE(y1), sg * y1, 0);
     if (A[0] > B[0]) { const t = A; A = B; B = t; }
     const ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
-    const off = (S["shape.style"] === "none" || S["shape.style"] === "seraph" ? F.margin : 0.24 * (geo.LE((y0 + y1) / 2) - geo.TE((y0 + y1) / 2))) * k + cap * 0.5;
+    const off = (S["shape.style"] === "none" || S["shape.style"] === "seraph" || S["shape.style"] === "svg" ? F.margin : 0.24 * (geo.LE((y0 + y1) / 2) - geo.TE((y0 + y1) / 2))) * k + cap * 0.5;
     const cx = (A[0] + B[0]) / 2 + Math.sin(ang) * off, cy = (A[1] + B[1]) / 2 - Math.cos(ang) * off;
-    draws.push(ctx => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); drawText(ctx, txt, "Castellar", cap, false); ctx.restore(); });
+    draws.push(ctx => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); drawText(ctx, txt, S["extras.motto_font"], cap, false); ctx.restore(); });
   });
   if (S["extras.motto_cross"] === "cut") {
     const halo = 0.06 * sc * k * msize;
@@ -1092,12 +1130,14 @@ function planformClip(geo, pt) {
     pts.forEach((q, i) => { const v = pt.proj.f(q[0], q[1], 0); i ? p.lineTo(v[0], v[1]) : p.moveTo(v[0], v[1]); });
     p.closePath();
   });
-  if (geo.front) [1, -1].forEach(sgn => {
-    const st2 = geo.front;
+  const more = [];
+  if (geo.front) more.push(geo.front);
+  if (geo.rear && S["coverage.tailplanes"] === "on") more.push(geo.rear);
+  more.forEach(st2 => [1, -1].forEach(sgn => {
     const pts = st2.map(s => [s[1] + 0.02, sgn * s[0]]).concat(st2.slice().reverse().map(s => [s[2] - 0.02, sgn * s[0]]));
     pts.forEach((q, i) => { const v = pt.proj.f(q[0], q[1], 0); i ? p.lineTo(v[0], v[1]) : p.moveTo(v[0], v[1]); });
     p.closePath();
-  });
+  }));
   return p;
 }
 function bandsClip(geo, pt, bands) {
@@ -1116,6 +1156,7 @@ function bandsClip(geo, pt, bands) {
 function drawDragon(geo, pt, surface) {
   if (S["shape.style"] === "none") return null;
   if (S["shape.style"] === "seraph") return drawSeraph(geo, pt, surface);
+  if (S["shape.style"] === "svg") return drawWingArt(geo, pt, surface);
   const g = S["shape.anatomy"] === "real" ? dragonGeometryReal(geo) : dragonGeometry(geo);
   const fill = S["fill.fill"];
   const fin = S["fill.finish"];
@@ -1409,7 +1450,7 @@ function buildDecals(pl) {
       });
     }
 
-    if (fb && S["fin.emblem"] !== "none") {
+    if (fb && S["fin.emblem"] !== "none" && (S["fin.faces"] === "both" || S["fin.faces"] === (si === 0 ? "left" : "right"))) {
       let h = fb.height * finS;
       const dz = S["fin.position"] === "high" ? 0.18 * sc : S["fin.position"] === "low" ? -0.18 * sc : 0;
       let cx = fb.center[0], cz = fb.center[1] + dz;
@@ -1442,7 +1483,7 @@ function buildDecals(pl) {
         const sp = ref(S["extras.motto_color"]);
         const txt = S["extras.motto"] === "sword" ? "THE SWORD, OUR ORATOR" : S["extras.motto_text"];
         const v = pt.proj.f(beside ? cx - 0.22 * h : cx, 0, below - 0.06 * h);
-        pt.both((ctx, w) => { ctx.save(); ctx.translate(v[0], v[1]); ctx.fillStyle = sideStyle(ctx, w, sp, 0.5); drawText(ctx, txt, "Castellar", 0.055 * h * pt.k, false); ctx.restore(); });
+        pt.both((ctx, w) => { ctx.save(); ctx.translate(v[0], v[1]); ctx.fillStyle = sideStyle(ctx, w, sp, 0.5); drawText(ctx, txt, S["extras.motto_font"], 0.055 * h * pt.k, false); ctx.restore(); });
         below -= 0.14 * h;
       }
       if (S["fin.number"] === "text") {
@@ -1461,7 +1502,7 @@ function buildDecals(pl) {
       if (S["pilot.position"] === "low") z -= 0.22 * sc;
       const sp = ref(S["pilot.color"], S["pilot.finish"]);
       const wd = S["pilot.wording"];
-      const lines = wd === "0ops" ? ["0OPS"] : wd === "joined" ? ["0OPS", "DEVIL COMPANY"] : wd === "devil" ? ["DEVIL COMPANY"] : wd === "red" ? ["RED COMPANY"] : [S["pilot.custom_text"]];
+      const lines = wd === "0ops" ? ["0OPS"] : wd === "joined" ? ["0OPS", "DEVIL COMPANY"] : wd === "devil" ? ["DEVIL COMPANY"] : wd === "red" ? ["RED COMPANY"] : String(S["pilot.custom_text"]).split("\n").slice(0, 2);
       const v = pt.proj.f(x, 0, z);
       const sl = S["pilot.slashed"] === "yes";
       pt.both((ctx, w) => {
@@ -1477,7 +1518,7 @@ function buildDecals(pl) {
         const ms = ref(S["extras.motto_color"]);
         const txt = S["extras.motto"] === "sword" ? "THE SWORD, OUR ORATOR" : S["extras.motto_text"];
         const v2 = pt.proj.f(x, 0, z - H * (lines.length === 2 ? 1.6 : 1.1));
-        pt.both((ctx, w) => { ctx.save(); ctx.translate(v2[0], v2[1]); ctx.fillStyle = sideStyle(ctx, w, ms, 0.5); drawText(ctx, txt, "Castellar", H * 0.32 * pt.k, false); ctx.restore(); });
+        pt.both((ctx, w) => { ctx.save(); ctx.translate(v2[0], v2[1]); ctx.fillStyle = sideStyle(ctx, w, ms, 0.5); drawText(ctx, txt, S["extras.motto_font"], H * 0.32 * pt.k, false); ctx.restore(); });
       }
       const km = m.kill_marks;
       const n = parseInt(S["pilot.kills"], 10) || 0;
@@ -2133,6 +2174,7 @@ if (!PLANES.length || !ART) {
     initView();
     initLines();
     setPlane(PLANE);
+    if (window.START) fromJSON({ format: "dragon-crew-picker", version: VERSION, preset: "custom", selections: window.START });
     window.picker.ready = true;
   } catch (e) { showErr(e); }
 }
