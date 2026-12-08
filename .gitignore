@@ -1,0 +1,6 @@
+.kanban95/
+models/
+templates/
+out/
+tools/
+__pycache__/
