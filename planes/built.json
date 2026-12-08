@@ -1,4 +1,4 @@
 [
-  {"plane": "mig-21_bison", "design": "devil-company", "name": "Devil Company", "version": 4, "date": "2026-12-08", "sha256": "1ad9482cd3deae138e3788e81fe0cf709667e459bf9fbaf2441e3da04e72de0c"},
-  {"plane": "saab_jas39c_south_africa", "design": "devil-company", "name": "Devil Company", "version": 4, "date": "2026-12-08", "sha256": "33eebe1dcf11defeb2f36562b99b75530a80275a280cb803f172d5ee7ec4656d"}
+  {"plane": "mig-21_bison", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "bc5aa57a2b3104e4ca7467f6723d6e66a4b7e6eb2d274c3e53e176d66bc9a2bf"},
+  {"plane": "saab_jas39c_south_africa", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "1f03624485618ee69f2216c983db34c0e6a8ffdedce4e21bc0eb7db59d7be1c3"}
 ]
