@@ -8,12 +8,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import designfile
 import fit
 import livery
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-ART = ROOT / "designs" / "devil-company"
 
 PLANES = [
     {"id": "mig-21_bison", "name": "MiG-21 Bison", "intake": [6.0, 0.05], "stores": [{"model": "su_490l_drop_tank", "under": "mig_21_bison_pylon"}]},
@@ -273,19 +273,16 @@ def auto_tips(ol):
     return tips
 
 
-def art():
-    out = {}
-    for name in ("dragon", "devil", "insignia", "kill"):
-        if (ART / f"{name}.svg").exists():
-            out[name] = (ART / f"{name}.svg").read_text(encoding="utf-8").replace(' xmlns="http://www.w3.org/2000/svg"', "")
-    return out
-
-
 def main():
-    p = argparse.ArgumentParser(prog="picker.py", description="Build the Dragon Crew design picker: picker.html with the planes' meshes and the model's art inlined into one file.")
+    p = argparse.ArgumentParser(prog="picker.py", description="Build the design picker: picker.html with the planes' meshes, a design's art and its selections inlined into one file.")
     p.add_argument("--out", default=str(ROOT / "out" / "picker" / "dragon-crew-picker.html"), help="output HTML file")
     p.add_argument("--planes", nargs="*", help="plane ids to include; default all")
+    p.add_argument("--design", default="devil-company", help="design to start from and take the art from: a name in designs/ or a path (default devil-company)")
     a = p.parse_args()
+    try:
+        design = designfile.load(a.design)
+    except designfile.DesignError as e:
+        raise SystemExit(f"{a.design}: {e}")
     planes = [s for s in PLANES if not a.planes or s["id"] in a.planes]
     data = []
     for spec in planes:
@@ -294,7 +291,7 @@ def main():
         print(f"  {d['mesh']['count']} triangles, outline from {d['meta']['source']}", flush=True)
         data.append(d)
     html = (HERE / "picker.html").read_text(encoding="utf-8")
-    blob = "window.PLANES = " + json.dumps(data, separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(art()) + ";"
+    blob = "window.PLANES = " + json.dumps(data, separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(designfile.art(design)) + ";\nwindow.START = " + json.dumps(designfile.selections(design)) + ";"
     html = html.replace("window.PLANES = [];\nwindow.ART = null;", blob, 1)
     if re.search(r"https?://", html):
         raise SystemExit("picker.html must not load anything over http or https")

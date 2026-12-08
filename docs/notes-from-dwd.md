@@ -15,7 +15,7 @@ the real guide. The Dragon Crew design and its rules stay in DWD.
 | `scripts/uvgrid.py` | Writes a numbered, colored UV test grid to use as a skin texture |
 | `scripts/fit.py` | Prints a plane's flat spine width and wing leading edge and draws an emblem on its top view |
 | `scripts/livery.py` | Mesh, texture and install helpers that `design.py` and `picker.py` import |
-| `designs/devil-company/` | The locked Devil Company design `devil-company.json` and its art `devil.svg` |
+| `designs/devil-company/` | The locked Devil Company design `design.json`, its decisions log `DECISIONS.md` and its art `devil.svg` (format: [design-file.md](design-file.md)) |
 | `planes/<plane>.json` | Per-plane placement file |
 | `tools/wt-unpack/bin/` | The extractor, installed by cargo (not committed) |
 | `models/<model>/` | Extracted glTF with UVs and the game's own textures as PNG (not committed) |
@@ -105,8 +105,8 @@ The colors of Hadrian Marlowe's Red Company ("Devil Company") from Christopher R
 novels. Sources of truth, in order:
 
 1. This look table and the rules below.
-2. `designs/devil-company/devil-company.json`: the picker's own JSON (format `dragon-crew-picker`, version
-   3), the selections the operator locked.
+2. `designs/devil-company/design.json` and its `DECISIONS.md` (see [design-file.md](design-file.md)). Until
+   ticket #7 this was the picker's own JSON, `devil-company.json`.
 3. The shared code that draws it: `scripts/picker.html` (all art and placement), `scripts/picker.py`
    (per-plane mesh data, including the flap hinge lines), `scripts/design.py` (projects the picker layers
    onto the game texture and writes the skin).
@@ -145,7 +145,7 @@ motto slid, shrunk or respaced on one wing only.
 Open request (operator, 2026-12-08): in game sunlight the metallic black and the red feathers reflect so
 much that the feather detail is hard to see. The operator wants slightly different tones so the detail
 separates, keeping the colors. Start with a preview sheet of 3-4 options and let the operator pick before
-changing `devil-company.json` or shared code.
+changing `design.json` or shared code.
 
 ### Rules
 
@@ -181,18 +181,18 @@ opens by double click: no server, no network. Never commit the built file: it ho
 
 The workflow:
 
-1. Build the picker and open it. To start from the locked design, paste
-   `designs/devil-company/devil-company.json` into the box at the bottom and press Load.
+1. Build the picker and open it. It starts from the design given with `--design` (default
+   `devil-company`) and carries that design's art.
 2. Choose, then press Copy selections. The JSON holds every selection, every note and a version number;
    pasting it back with Load restores the same view.
-3. Save the JSON back as `designs/devil-company/devil-company.json` (or a new file for a new design). Only
-   with the operator's yes: it changes every plane.
+3. Write the chosen values into the design's `design.json` slots by hand, raise its version and add a
+   `DECISIONS.md` line. Only with the operator's yes: it changes every plane.
 
 A plane with a plane file takes its placements from it, so adding `planes/<plane>.json` changes that plane
 in the built picker.
 
-The picker reads its art from `designs/devil-company/*.svg` by element id. Only `devil.svg` is here; it
-carries the devil, devil head, trident, star and the fin shield (`shield`). Picker options that need the
+The picker reads its art by element id from `scripts/builtin.svg` (the fin shield, `shield`) and the
+design's own `*.svg`; `devil.svg` carries the devil, devil head, trident and star. Picker options that need the
 Dragon Crew art (the dragon emblem, the slashed-zero figure, the `kill` kill-mark style) have no art in this
 repo.
 
@@ -203,26 +203,27 @@ python scripts/design.py <plane>
 python scripts/design.py <plane> --no-render --install
 ```
 
-The first reads `planes/<plane>.json` (key `design` names the JSON), builds
-`out/skins/O0PS-Devil-Company-<plane>/` (the name comes from the JSON's `scope.name`), renders it with
+The first reads `planes/<plane>.json` (key `design` names the design folder), builds
+`out/skins/O0PS-Devil-Company-<plane>/` (the name comes from the design's `skin_name`), renders it with
 Blender (`-b -t 4`, `--sheet`) to `out/renders/<plane>/` and writes `contact_sheet.png` there. About 2
 minutes to build plus 2 to render. The second installs to `UserSkins/O0PS-Devil-Company-<plane>`.
 
 | Option | Meaning |
 |---|---|
-| `--design` | Another picker JSON: a name in `designs/devil-company/` or a path |
+| `--design` | Another design: a folder name in `designs/`, or a folder or `design.json` path |
+| `--check` | `--check <design>`: only check the design file (see [design-file.md](design-file.md)) |
 | `--no-render` | Build the skin only |
 | `--install` | Also copy the skin to `UserSkins\<name>` (`template_*` names are refused) |
 | `--out`, `--renders` | Other parent folders for the skin and the renders |
 
 How: it packs this plane for the picker (`picker.py`), opens `picker.html` in headless Chrome (Chrome or
-Edge, `--headless=new`, a throwaway profile, no window), loads the JSON and has the picker draw four paint
+Edge, `--headless=new`, a throwaway profile, no window), loads the design and has the picker draw four paint
 layers (top, bottom, left, right; color plus smoothness/metalness) at one pixel per texture texel. The
 layers and `export.json` are kept in `out/design/<plane>/` to look at. The layers are projected onto the
 game texture texel by texel as the picker's shader does (facing test per layer, topmost surface only); the
 normal TGA carries the design's smoothness and metalness; every part in `parts` gets its own color and
-normal TGA, added to the `.blk` with its own `replace_tex`. Selections it does not build yet (a base
-texture, fades, tips) stop it with a message.
+normal TGA, added to the `.blk` with its own `replace_tex`. Picker settings it does not build yet (a base
+texture, fades, patterned tips) stop it with a message.
 
 Determinism: the same inputs give the same file hashes. Re-running the build must reproduce the installed
 color TGA exactly; that is the proof that nothing was edited by hand.

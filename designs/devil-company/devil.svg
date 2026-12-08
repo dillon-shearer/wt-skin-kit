@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130" width="800" height="260">
   <title>Devil Company art, drawn for this repo from the Sun Eater text: crimson devil capering with a trident raised, the pitchfork-and-pentacle, red on black</title>
-  <defs>
-    <path id="shield" d="M 6 6 H 94 V 54 C 94 84 76 104 50 116 C 24 104 6 84 6 54 Z" fill="#0a0a0b" stroke="#f0f0f0" stroke-width="3.5" stroke-linejoin="miter"/>
-  </defs>
   <rect id="preview" x="0" y="0" width="400" height="130" fill="#0a0a0b"/>
   <g id="devil" fill="#9e1b22" transform="translate(0 5)">
     <path d="M 46 24 L 50 22 Q 54 16 55 7 Q 59 18 53 25 L 54 30 Q 53 38 48 42 L 46 45 L 44 42 Q 39 38 38 30 L 39 25 Q 33 18 37 7 Q 38 16 42 22 Z"/>
