@@ -7,6 +7,10 @@ saying so, in words, on a ticket.
 
 ## Changes
 
+- 2026-12-08, version 5: one-row notches from panel seams and the wing fence are smoothed out of the
+  fitted wing, canard and tailplane outlines, so the leading-edge stripe keeps an even width. Look changed on
+  the Gripen C and the MiG-21 Bison. A tip trim that cut the Gripen outline off at the missile rail was tried
+  and dropped: the operator wants the art out to the wingtips as before (ticket #11).
 - 2026-12-08, version 4: after an in-game look at version 3 on the Gripen C ("visibility is WAY better"):
   feathers a touch darker, `#0b0b0d` satin (was `#0f1012`); wing motto size 1.35 (was 1.15), still
   Castellar. Picked by the operator as option P, "this is the final" (ticket #20).

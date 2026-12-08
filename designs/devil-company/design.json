@@ -1,6 +1,6 @@
 {
   "name": "Devil Company",
-  "version": 4,
+  "version": 5,
   "skin_name": "O0PS-Devil-Company-{plane}",
   "base": {"color": "#050506", "finish": "metallic", "panel_lines": "light", "weathering": 0.12},
   "fin": {
