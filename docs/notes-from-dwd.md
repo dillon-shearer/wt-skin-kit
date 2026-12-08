@@ -127,12 +127,12 @@ novels. Sources of truth, in order:
 | Panel lines, wear | The game's panel lines lightened a little (+5); weathering 0.12, fine grime only (stock numbers and roundels masked out) |
 | Main color | Devil Company red `#9e1b22` |
 | Accent | Dark blood red `#5e0d12`, candy (not used by any marking) |
-| Wings | Hadrian's seraph wings: feathers in ghost black (the base black in gloss) with thin red outlines and shafts (1 cm), fitted to each wing outline, on canards too. One clean set of lines: a feather hides the lines under it. Feathers stop behind the leading-edge stripe and short of the wingtip, so the tip is clean black |
+| Wings | Hadrian's seraph wings: feathers in dark black `#0f1012`, satin, with lighter red `#dc3a40` outlines and shafts (2.5 cm; design version 3, was ghost black with 1 cm `#9e1b22` lines), fitted to each wing outline, on canards too. One clean set of lines: a feather hides the lines under it. Feathers stop behind the leading-edge stripe and short of the wingtip, so the tip is clean black |
 | Underside | The same seraph wings underneath, same look as the top |
-| Leading edges | A red labyrinth (Greek key) stripe along each wing leading edge, top and bottom, on a smoothed edge line, ending before the tip |
+| Leading edges | A lighter red `#dc3a40` labyrinth (Greek key) stripe along each wing leading edge, top and bottom, on a smoothed edge line, ending before the tip |
 | Fin | The devil capering with a raised trident, solid red on black, in a shield with a labyrinth border on the sides and base and an open top, red frame 2.5. Size 1.55, fitted inside each fin outline. No slashed zero, no fin tip, no band, no number |
 | By the pilot | "0OPS" (slashed zero) over "DEVIL COMPANY", Castellar, red, size 1.2, under the canopy, both sides, 5 red trident kill marks above. Decals are primary: nothing may sit on top of them |
-| Motto | "THE SWORD," on the left wing back, "OUR ORATOR" on the right, Castellar, red, cut out of the feathers with a black halo. Both halves the same letter size, mirror images, centered on their wing, and placed ahead of the flap/aileron/elevon hinge line so no letter is ever on a control surface. Shrinks to stay inside the wing; never touches the fuselage, tip, leading edge or a store |
+| Motto | "THE SWORD," on the left wing back, "OUR ORATOR" on the right, Castellar, lighter red `#dc3a40`, cut out of the feathers with a black halo. Both halves the same letter size, mirror images, centered on their wing, and placed ahead of the flap/aileron/elevon hinge line so no letter is ever on a control surface. Shrinks to stay inside the wing; never touches the fuselage, tip, leading edge or a store |
 | Nose cone | Red, whole cone, metallic like the body (not flat) |
 | Pitot | Red |
 | Exhaust nozzle | Red, metallic like the body, the petals in the plane file's `keep` box named "nozzle" |
