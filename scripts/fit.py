@@ -76,6 +76,27 @@ def surface_stations(fz, lo, cell, pick, y_min, facing=0.5):
     return st
 
 
+def trim_tip(st, jump=0.25, outer=0.85):
+    a = np.array(st, float)
+    cut = 0
+    for i in range(len(a) - 1):
+        if a[i + 1, 0] < outer * a[0, 0]:
+            break
+        if np.abs(a[i + 1, 1:] - a[i, 1:]).max() > jump:
+            cut = i + 1
+    return st[cut:]
+
+
+def clean_stations(st, size=9, tol=0.05):
+    from scipy.ndimage import median_filter
+    a = np.array(st, float)
+    for c in (1, 2):
+        med = median_filter(a[:, c], size=size, mode="nearest")
+        bad = np.abs(a[:, c] - med) > tol
+        a[bad, c] = med[bad]
+    return [[s[0], round(float(le), 3), round(float(te), 3)] for s, le, te in zip(st, a[:, 1], a[:, 2])]
+
+
 def outline(P, N, cell=0.02, fin_y=None, canopy_x=None):
     lo, cell, hz, fz = top_raster(P, N, cell)
     H, W = fz.shape
@@ -109,7 +130,7 @@ def outline(P, N, cell=0.02, fin_y=None, canopy_x=None):
         k = int(np.argmax(ov))
         return runs[k] if ov[k] > 0 else None
 
-    wing = surface_stations(fz, lo, cell, longest, 0.1)
+    wing = trim_tip(clean_stations(surface_stations(fz, lo, cell, longest, 0.1)))
     tip = wing[0][0]
     zmid = []
     for y, le, te in wing:
@@ -125,7 +146,7 @@ def outline(P, N, cell=0.02, fin_y=None, canopy_x=None):
     while k < len(wing) and not dev[k:k + 8].all():
         k += 1
     root = round(float(ys[k - 1]), 3)
-    wing = [s for s in wing if s[0] >= root]
+    wing = clean_stations([s for s in wing if s[0] >= root])
     st = np.array(wing)
     outer = st[:, 0] > tip * 0.45
     a, b = np.polyfit(st[outer, 0], st[outer, 1], 1)
@@ -160,6 +181,7 @@ def outline(P, N, cell=0.02, fin_y=None, canopy_x=None):
         st = max(blocks, key=len) if blocks else []
         if len(st) < 10:
             return None
+        st = trim_tip(clean_stations(st))
         return {"tip": st[0][0], "root": st[-1][0], "st": st[::2]}
 
     Q = P[:, :, [0, 2, 1]] * np.array([1.0, 1.0, -1.0])
