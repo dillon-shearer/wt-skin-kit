@@ -1,6 +1,8 @@
 import argparse
 import base64
+import contextlib
 import io
+import itertools
 import json
 import shutil
 import subprocess
@@ -83,30 +85,26 @@ def find_chrome():
     raise SystemExit("no Chrome or Edge found for the headless picker export")
 
 
-def cdp_eval(ws, expr, msg_id):
-    ws.send(json.dumps({"id": msg_id, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
+def cdp_call(ws, method, params, msg_id):
+    ws.send(json.dumps({"id": msg_id, "method": method, "params": params}))
     while True:
         r = json.loads(ws.recv())
         if r.get("id") == msg_id:
-            res = r.get("result", {})
-            if "exceptionDetails" in res:
-                raise SystemExit("picker export failed: " + json.dumps(res["exceptionDetails"])[:2000])
-            return res.get("result", {}).get("value")
+            if "error" in r:
+                raise SystemExit(f"{method} failed: " + json.dumps(r["error"])[:2000])
+            return r.get("result", {})
 
 
-def export_layers(jet, design, work, res, art):
+def cdp_eval(ws, expr, msg_id):
+    res = cdp_call(ws, "Runtime.evaluate", {"expression": expr, "returnByValue": True}, msg_id)
+    if "exceptionDetails" in res:
+        raise SystemExit("picker export failed: " + json.dumps(res["exceptionDetails"])[:2000])
+    return res.get("result", {}).get("value")
+
+
+@contextlib.contextmanager
+def headless_page(page, work, ready):
     import websocket
-    spec = next((p for p in picker.PLANES if p["id"] == jet), {"id": jet, "name": jet})
-    log(f"{jet}: packing the picker plane data")
-    data = picker.plane_data(spec)
-    html = (HERE / "picker.html").read_text(encoding="utf-8")
-    blob = "window.PLANES = " + json.dumps([data], separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(art) + ";\nwindow.START = " + json.dumps(design["selections"]) + ";"
-    html = html.replace("window.PLANES = [];\nwindow.ART = null;", blob, 1)
-    if html.count("</body>") != 1:
-        raise SystemExit("picker.html: expected one </body>")
-    html = html.replace("</body>", EXPORT_JS.strip(), 1)
-    page = work / "export.html"
-    page.write_text(html, encoding="ascii", newline="\n")
     profile = Path(tempfile.mkdtemp(prefix="design-chrome-", dir=work))
     proc = subprocess.Popen([str(find_chrome()), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                              "--disable-extensions", "--remote-debugging-port=0", f"--user-data-dir={profile}", "about:blank"],
@@ -122,13 +120,12 @@ def export_layers(jet, design, work, res, art):
         pages = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list").read())
         ws_url = next(p["webSocketDebuggerUrl"] for p in pages if p.get("type") == "page")
         ws = websocket.create_connection(ws_url, max_size=None, timeout=600)
+        ids = itertools.count(11)
         ws.send(json.dumps({"id": 1, "method": "Page.navigate", "params": {"url": page.resolve().as_uri()}}))
         t0 = time.time()
-        n = 10
         while True:
-            n += 1
             try:
-                ok = cdp_eval(ws, "typeof window.exportDecals === 'function' && document.readyState === 'complete' && !!window.picker", n)
+                ok = cdp_eval(ws, ready, next(ids))
             except (SystemExit, websocket.WebSocketException):
                 ok = False
             if ok:
@@ -136,9 +133,7 @@ def export_layers(jet, design, work, res, art):
             if time.time() - t0 > 120:
                 raise SystemExit("the picker page did not load in headless Chrome")
             time.sleep(0.3)
-        log(f"{jet}: picker loaded in headless Chrome, drawing the design at {res} px")
-        out = cdp_eval(ws, f"window.exportDecals({json.dumps(design)}, {res})", n + 1)
-        msg = cdp_eval(ws, "document.getElementById('msg').textContent", n + 2)
+        yield lambda expr: cdp_eval(ws, expr, next(ids)), lambda method, params: cdp_call(ws, method, params, next(ids))
         ws.close()
     finally:
         proc.terminate()
@@ -147,6 +142,24 @@ def export_layers(jet, design, work, res, art):
         except subprocess.TimeoutExpired:
             proc.kill()
         shutil.rmtree(profile, ignore_errors=True)
+
+
+def export_layers(jet, design, work, res, art):
+    spec = next((p for p in picker.PLANES if p["id"] == jet), {"id": jet, "name": jet})
+    log(f"{jet}: packing the picker plane data")
+    data = picker.plane_data(spec)
+    html = (HERE / "picker.html").read_text(encoding="utf-8")
+    blob = "window.PLANES = " + json.dumps([data], separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(art) + ";\nwindow.START = " + json.dumps(design["selections"]) + ";"
+    html = html.replace("window.PLANES = [];\nwindow.ART = null;", blob, 1)
+    if html.count("</body>") != 1:
+        raise SystemExit("picker.html: expected one </body>")
+    html = html.replace("</body>", EXPORT_JS.strip(), 1)
+    page = work / "export.html"
+    page.write_text(html, encoding="ascii", newline="\n")
+    with headless_page(page, work, "typeof window.exportDecals === 'function' && document.readyState === 'complete' && !!window.picker") as (ev, _):
+        log(f"{jet}: picker loaded in headless Chrome, drawing the design at {res} px")
+        out = ev(f"window.exportDecals({json.dumps(design)}, {res})")
+        msg = ev("document.getElementById('msg').textContent")
     if msg and msg.startswith("Error"):
         log(f"{jet}: picker page message: {msg}")
     ex = json.loads(out)

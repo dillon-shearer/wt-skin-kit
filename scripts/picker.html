@@ -32,6 +32,12 @@ button.on { background: var(--acc); border-color: var(--acc); }
 #json { min-height: 140px; font-family: Consolas, monospace; font-size: 11px; }
 .hint { color: var(--dim); font-size: 12px; padding: 0 10px 8px; }
 .wide { grid-column: 1 / 3; }
+#label { position: absolute; left: 10px; top: 10px; font-size: 15px; font-weight: 600; background: rgba(16,17,20,0.72); padding: 4px 9px; border-radius: 4px; }
+#review .slot { padding: 6px 0 0; }
+#review .slot label { display: block; padding: 0 10px 3px; color: var(--dim); }
+body.preview #hud { display: none; }
+body.shot #panel, body.shot #views, body.shot #hud { display: none; }
+body.shot #label { font-size: 22px; }
 </style>
 </head>
 <body>
@@ -40,7 +46,8 @@ button.on { background: var(--acc); border-color: var(--acc); }
     <h1>Dragon Crew picker, iteration 3</h1>
     <div class="sub">Pick the new look. The model updates as you change anything. Drag to orbit, wheel to zoom, double click to reset. (?) marks an option whose look in game is uncertain. When done: write notes, press Copy selections and paste the JSON as the answer on the ticket.</div>
     <div id="groups"></div>
-    <details open>
+    <div id="review" hidden></div>
+    <details open id="general-box">
       <summary>General notes and selections</summary>
       <textarea id="general" class="note" placeholder="Anything else about the design"></textarea>
       <div class="row"><button id="copy">Copy selections</button><button id="load">Restore from the JSON below</button></div>
@@ -53,6 +60,7 @@ button.on { background: var(--acc); border-color: var(--acc); }
     <div id="hud"></div>
     <div id="views"></div>
     <div id="msg"></div>
+    <div id="label" hidden></div>
   </div>
 </div>
 <script>
@@ -2158,10 +2166,79 @@ document.getElementById("load").onclick = () => {
   catch (e) { document.getElementById("status").textContent = "Could not restore: " + e.message; }
 };
 
+function initPreview() {
+  const P = window.PREVIEW;
+  if (!P) return;
+  const title = P.name + " v" + P.version + " - " + P.plane;
+  document.title = title;
+  document.body.classList.add("preview");
+  document.getElementById("groups").hidden = true;
+  document.getElementById("general-box").hidden = true;
+  document.querySelectorAll("#panel > h1, #panel > .sub").forEach(e => { e.hidden = true; });
+  const lab = document.getElementById("label");
+  lab.textContent = title;
+  lab.hidden = false;
+  const box = document.getElementById("review");
+  box.hidden = false;
+  const h = document.createElement("h1");
+  h.textContent = P.name + ", version " + P.version;
+  box.appendChild(h);
+  const sub = document.createElement("div");
+  sub.className = "sub";
+  sub.textContent = "Plane " + P.plane + ", design file designs/" + P.design + "/design.json. Drag to orbit, wheel to zoom, double click to reset. Write a note on any slot, then press Copy notes and save the JSON as a file.";
+  box.appendChild(sub);
+  const notes = {};
+  P.slots.concat(["general"]).forEach(k => {
+    const d = document.createElement("div");
+    d.className = "slot";
+    const l = document.createElement("label");
+    l.textContent = k + (k === "general" ? "" : (P.used.indexOf(k) >= 0 ? "" : " (not in the design)"));
+    l.htmlFor = "slot-" + k;
+    const t = document.createElement("textarea");
+    t.className = "note";
+    t.id = "slot-" + k;
+    t.placeholder = "Notes on " + k;
+    notes[k] = t;
+    d.appendChild(l);
+    d.appendChild(t);
+    box.appendChild(d);
+  });
+  const row = document.createElement("div");
+  row.className = "row";
+  const b = document.createElement("button");
+  b.id = "copy-notes";
+  b.textContent = "Copy notes";
+  row.appendChild(b);
+  box.appendChild(row);
+  const st = document.createElement("div");
+  st.className = "hint";
+  box.appendChild(st);
+  const ta = document.createElement("textarea");
+  ta.className = "note";
+  ta.id = "notes-json";
+  ta.spellcheck = false;
+  ta.style.minHeight = "120px";
+  box.appendChild(ta);
+  window.previewNotes = () => {
+    const out = {};
+    Object.keys(notes).forEach(k => { if (notes[k].value.trim()) out[k] = notes[k].value; });
+    return { format: "design-preview-notes", design: P.design, name: P.name, version: P.version, plane: P.plane, notes: out };
+  };
+  b.onclick = () => {
+    const txt = JSON.stringify(window.previewNotes(), null, 1);
+    ta.value = txt;
+    const done = ok => { st.textContent = ok ? "Copied. Save it as a .json file and hand the file back." : "Select all in the box below and copy it (Ctrl+A, Ctrl+C)."; };
+    const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; } done(ok); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), fallback);
+    else fallback();
+  };
+}
+
 window.picker = { S: S, toJSON: toJSON, fromJSON: fromJSON, setPlane: setPlane, setView: setView, closeView: closeView, applyPreset: applyPreset, frames: () => frames, set: (k, v) => { S[k] = v; presetName = "custom"; syncUI(); invalidate(true); }, linesReady: false, ready: false };
 
 buildUI();
 syncUI();
+initPreview();
 if (!PLANES.length || !ART) {
   document.getElementById("msg").textContent = "This is the picker template without meshes. Build the full picker with: python warthunder/picker.py";
 } else if (!gl) {

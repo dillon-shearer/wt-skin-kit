@@ -11,6 +11,7 @@ the real guide. The Dragon Crew design and its rules stay in DWD.
 |---|---|
 | `scripts/design.py` | Builds a picker design for one plane, renders it and writes the contact sheet |
 | `scripts/picker.py`, `scripts/picker.html` | Builds the design picker: one offline HTML file with a 3D preview of the planes |
+| `scripts/preview.py` | Builds the fast one-plane preview of a design file, with optional screenshots |
 | `scripts/render.py` | Blender script: mesh + skin textures in, PNG renders out |
 | `scripts/uvgrid.py` | Writes a numbered, colored UV test grid to use as a skin texture |
 | `scripts/fit.py` | Prints a plane's flat spine width and wing leading edge and draws an emblem on its top view |
@@ -20,7 +21,7 @@ the real guide. The Dragon Crew design and its rules stay in DWD.
 | `tools/wt-unpack/bin/` | The extractor, installed by cargo (not committed) |
 | `models/<model>/` | Extracted glTF with UVs and the game's own textures as PNG (not committed) |
 | `templates/<plane>/` | Copy of the game's template from `UserSkins` (not committed) |
-| `out/` | Skins, renders, picker HTML (not committed) |
+| `out/` | Skins, renders, picker and preview HTML (not committed) |
 
 `models/`, `templates/`, `out/` and `tools/` hold Gaijin assets, a downloaded tool or build output and are
 in `.gitignore`. Never commit them. Text files are ASCII only (`python check.py`).
@@ -164,7 +165,35 @@ changing `design.json` or shared code.
 7. Art is drawn in this repo from the books' description; no published or fan art is copied or traced.
 8. Never hand-paint a texture.
 
+## Preview
+
+All review rounds happen in the preview; Blender runs once at the end as proof. One command, a few
+seconds (MiG-21 Bison: 2.6 s without `--shots`, under 5 s with):
+
+```sh
+python scripts/preview.py <plane> [--design <design>] [--shots]
+```
+
+- Writes `out/preview/<design>-<plane>.html`: this plane only, the design from
+  `designs/<design>/design.json` (default: the plane file's `design`), the placements from
+  `planes/<plane>.json`. It opens by double click: no server, no network. Drag to orbit, wheel to zoom.
+- The page shows the design name, its version and the plane name, on the panel and over the 3D view, so
+  every screenshot says what it is.
+- A notes box per design slot plus a general one. Copy notes gives them as JSON (design, version, plane and
+  the non-empty notes); save it as a file and hand the file back instead of writing remarks in chat.
+- `--shots` also writes `out/preview/<design>-<plane>/` with `top.png`, `bottom.png`, `left.png`,
+  `right.png`, `fin.png` and `rear-three-quarter.png` (800 px wide) and `sheet.png` holding all six
+  (at most 1600 px wide), with headless Chrome or Edge as `design.py` uses it. To check your own work, read
+  `sheet.png` only: it keeps token use low.
+- It never runs the texture build or a render. It is the picker page (`picker.html`, the same paint layers
+  `design.py` projects onto the game texture) in preview mode: the controls are hidden and the design
+  file's selections drive it, so what it shows is what the build paints.
+- Needs `models/` for the plane, like the picker. Never commit the built files.
+
 ## Design picker
+
+The picker (every choice as a control) is now only for exploring options the design file cannot express
+yet or comparing many choices at once. Review a design with the preview above.
 
 `scripts/picker.html` is the template of an offline design picker: one HTML file with every design choice,
 a notes box per group, and a 3D view you can orbit of each plane. The template has no game meshes and is
