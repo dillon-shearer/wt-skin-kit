@@ -1,6 +1,6 @@
 {
   "name": "Devil Company",
-  "version": 2,
+  "version": 4,
   "skin_name": "O0PS-Devil-Company-{plane}",
   "base": {"color": "#050506", "finish": "metallic", "panel_lines": "light", "weathering": 0.12},
   "fin": {
@@ -19,15 +19,15 @@
     "lettering": {"text": ["0OPS", "DEVIL COMPANY"], "font": "Castellar", "size": 1.2, "color": "#9e1b22", "finish": "satin", "slashed_zero": true},
     "kill_marks": {"art": "devil.svg#trident", "count": 5}
   },
-  "wing_top": {"art": "seraph", "fill": "ghost", "line_color": "#9e1b22", "line_width": 1, "surfaces": ["wings", "canards"]},
-  "wing_underside": {"fill": "ghost"},
-  "leading_edges": {"color": "#9e1b22", "style": "labyrinth"},
+  "wing_top": {"art": "seraph", "fill": "solid", "color": "#0b0b0d", "finish": "satin", "line_color": "#dc3a40", "line_width": 2.5, "surfaces": ["wings", "canards"]},
+  "wing_underside": {"fill": "solid"},
+  "leading_edges": {"color": "#dc3a40", "style": "labyrinth"},
   "wing_tips": "off",
   "tailplane_tips": "off",
   "nose_cone": "#9e1b22",
   "pitot": "#9e1b22",
   "exhaust_nozzle": "#9e1b22",
-  "motto": {"text": "THE SWORD, OUR ORATOR", "place": "wings", "font": "Castellar", "size": 1.15, "color": "#9e1b22", "finish": "satin", "cut": true},
+  "motto": {"text": "THE SWORD, OUR ORATOR", "place": "wings", "font": "Castellar", "size": 1.35, "color": "#dc3a40", "finish": "satin", "cut": true},
   "stencils": {"set": "full", "color": "grey"},
   "stores": {
     "default": {"color": "base", "nose_color": "#9e1b22", "nose_finish": "satin"},
