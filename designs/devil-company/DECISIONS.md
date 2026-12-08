@@ -7,6 +7,9 @@ saying so, in words, on a ticket.
 
 ## Changes
 
+- 2026-12-08, version 4: after an in-game look at version 3 on the Gripen C ("visibility is WAY better"):
+  feathers a touch darker, `#0b0b0d` satin (was `#0f1012`); wing motto size 1.35 (was 1.15), still
+  Castellar. Picked by the operator as option P, "this is the final" (ticket #20).
 - 2026-12-08, version 3: feathers and detail brought up for game sunlight. Feathers filled dark black
   `#0f1012`, satin (was ghost), top and underside; feather lines, leading-edge stripe and wing motto in a
   lighter red `#dc3a40` (was `#9e1b22`); feather lines 2.5 cm (was 1 cm). Picked by the operator from three
@@ -28,7 +31,7 @@ saying so, in words, on a ticket.
 - 2026-12-08: main color Devil Company red `#9e1b22`, satin. The dark blood red accent `#5e0d12` is not
   used by any marking.
 - 2026-12-08: wings carry Hadrian's seraph wings, fitted to each wing outline, on the canards too. Version
-  3: feathers dark black `#0f1012` satin with lighter red `#dc3a40` outlines and shafts (2.5 cm). One
+  3: feathers dark black `#0f1012` satin (version 4: `#0b0b0d`) with lighter red `#dc3a40` outlines and shafts (2.5 cm). One
   clean set of lines: a feather hides the lines under it. Feathers stop behind the leading-edge stripe and short of the wingtip.
 - 2026-12-08: the same seraph wings on the underside, same look as the top.
 - 2026-12-08: a lighter red (`#dc3a40` since version 3) labyrinth (Greek key) stripe along each wing
@@ -40,7 +43,7 @@ saying so, in words, on a ticket.
   canopy on both sides, 5 red trident kill marks above. Decals are primary: nothing may sit on top of them;
   move lettering off glass or untextured parts in the plane file.
 - 2026-12-08: motto "THE SWORD," on the left wing back and "OUR ORATOR" on the right, Castellar, lighter red
-  `#dc3a40` (version 3), size 1.15, cut out of the feathers with a black halo. Both halves the same letter size, mirror images,
+  `#dc3a40` (version 3), size 1.35 (version 4), cut out of the feathers with a black halo. Both halves the same letter size, mirror images,
   centered on their wing, ahead of the flap, aileron or elevon hinge line; shrinks to stay inside the wing.
   Never slide or shrink one half alone.
 - 2026-12-08: nose cone red, whole cone, metallic like the body (not flat); pitot red; exhaust nozzle red,
@@ -65,5 +68,5 @@ saying so, in words, on a ticket.
 
 ## Open
 
-- Backup for the version 3 feathers if `#0f1012` satin does not read in game: option J, feathers `#16171a`
+- Backup for the feathers if the dark satin fill does not read in game: option J, feathers `#16171a`
   metallic (same finish as the body, a shade lighter), lines unchanged.
