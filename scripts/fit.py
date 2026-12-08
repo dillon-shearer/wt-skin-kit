@@ -76,17 +76,6 @@ def surface_stations(fz, lo, cell, pick, y_min, facing=0.5):
     return st
 
 
-def trim_tip(st, jump=0.25, outer=0.85):
-    a = np.array(st, float)
-    cut = 0
-    for i in range(len(a) - 1):
-        if a[i + 1, 0] < outer * a[0, 0]:
-            break
-        if np.abs(a[i + 1, 1:] - a[i, 1:]).max() > jump:
-            cut = i + 1
-    return st[cut:]
-
-
 def clean_stations(st, size=9, tol=0.05):
     from scipy.ndimage import median_filter
     a = np.array(st, float)
@@ -130,7 +119,7 @@ def outline(P, N, cell=0.02, fin_y=None, canopy_x=None):
         k = int(np.argmax(ov))
         return runs[k] if ov[k] > 0 else None
 
-    wing = trim_tip(clean_stations(surface_stations(fz, lo, cell, longest, 0.1)))
+    wing = clean_stations(surface_stations(fz, lo, cell, longest, 0.1))
     tip = wing[0][0]
     zmid = []
     for y, le, te in wing:
@@ -181,7 +170,7 @@ def outline(P, N, cell=0.02, fin_y=None, canopy_x=None):
         st = max(blocks, key=len) if blocks else []
         if len(st) < 10:
             return None
-        st = trim_tip(clean_stations(st))
+        st = clean_stations(st)
         return {"tip": st[0][0], "root": st[-1][0], "st": st[::2]}
 
     Q = P[:, :, [0, 2, 1]] * np.array([1.0, 1.0, -1.0])
