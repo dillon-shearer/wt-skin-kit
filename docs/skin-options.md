@@ -239,16 +239,16 @@ list for later work.
 | Damage textures (`_dmg`) | Yes, but replaced by damage decals on PC [Wiki] | No |
 | Propeller disc (`_rottex`), gunfire, afterburner flame | Seen in downloaded skins; not confirmed in game | No |
 | Inner structure and cockpit textures | Yes (same `replace_tex`) | Partly: inner structure yes, listed by hand in `parts`; cockpit and seat no |
-| Missiles | Yes, confirmed in game [DWD] | Yes, listed by hand in `parts`; one style (black, red nose) |
-| Bombs | Yes (same mechanism) | Yes, listed by hand; one style |
-| Rockets and rocket pods | Yes (same mechanism) | Partly: rockets yes; rocket pod containers not tried |
-| Drop tanks | Yes, confirmed in game [DWD] | Yes, listed by hand; one style |
-| Countermeasure pods (BOL, chaff, flare) | Yes for textured pods | Partly: BOL rails on the plane model yes; separate pod stores not tried |
-| Gun pods | Yes (plane model texture) | Yes, listed by hand as plain parts |
-| Targeting pods | Yes (plane model texture) | Yes, listed by hand, plain only (`"store": false`) |
-| Pylons and launchers | Yes | Yes, listed by hand as plain parts |
-| Finding every part and store texture automatically | n/a | No: the plane file's `parts` list is written by hand |
-| Different look per store type (for example tanks one color, missiles another) | Yes, each texture is separate | No: one store style for all |
+| Missiles | Yes, confirmed in game [DWD] | Yes, found by `stores.py`; own look (`stores.missile`) |
+| Bombs | Yes (same mechanism) | Yes, found by `stores.py`; own look |
+| Rockets and rocket pods | Yes (same mechanism) | Yes, found by `stores.py` (rocket pod containers too); own look. Rocket pods not confirmed in game |
+| Drop tanks | Yes, confirmed in game [DWD] | Yes, found by `stores.py`; own look |
+| Countermeasure pods (BOL, chaff, flare) | Yes for textured pods | Yes, found by `stores.py`; own look. Separate pod stores not confirmed in game |
+| Gun pods | Yes (plane model texture) | Yes, found by `stores.py`; own look |
+| Targeting pods | Yes (plane model texture) | Yes, found by `stores.py`; own look (`"store": false` still forces plain) |
+| Pylons and launchers | Yes | Yes, found by `stores.py`; own look each |
+| Finding every part and store texture automatically | n/a | Yes for stores, pylons and pods (`scripts/stores.py`); inner structure is still listed by hand |
+| Different look per store type (for example tanks one color, missiles another) | Yes, each texture is separate | Yes: color, finish, nose color and nose length per type ([design-file.md](design-file.md)) |
 | `set_tex` with `camo_skin_tex` | Yes for tanks [Wiki]; aircraft not confirmed | No |
 | Several planes in one skin folder (one `.blk` each) | Seen in downloaded skins; not confirmed in game | No |
 | Game decals on top of a user skin | Not confirmed for aircraft | No (the kit paints its markings into the texture) |

@@ -13,7 +13,8 @@ the real guide. The Dragon Crew design and its rules stay in DWD.
 | `scripts/status.py` | Shows each plane's built design version against the design's current version |
 | `scripts/design.py` | The build code `build.py` runs (picker design projected onto the game texture); `--check` checks a design file |
 | `scripts/picker.py`, `scripts/picker.html` | Builds the design picker: one offline HTML file with a 3D preview of the planes |
-| `scripts/preview.py` | Builds the fast one-plane preview of a design file, with optional screenshots |
+| `scripts/preview.py` | Builds the fast one-plane preview of a design file, with optional screenshots and a legend of the plane's store types |
+| `scripts/stores.py` | Finds a plane's stores, pods, pylons and launchers in the game files, extracts their meshes and writes the plane file's `parts` with a type on each |
 | `scripts/render.py` | Blender script: mesh + skin textures in, PNG renders out |
 | `scripts/uvgrid.py` | Writes a numbered, colored UV test grid to use as a skin texture |
 | `scripts/fit.py` | Prints a plane's flat spine width and wing leading edge and draws an emblem on its top view |
@@ -78,7 +79,8 @@ the other candidates (wt-asset-explorer, Dagor-Asset-Explorer, grp-blender-toolk
 3. Texture prefix: in the template's `.blk`, `replace_tex{ from:t="<prefix>_c*" }`. The normal map's name
    can differ from the prefix when the game shares it between versions (F-5E FCU: color
    `f_5e_fcu_thailand_c*`, normal `f_5e_aidc_n*`); then set `normal` in the plane file.
-4. Stores: weapons are separate models. `gamedata/flightmodels/<plane>.blk` in `aces.vromfs.bin` lists the
+4. Stores: `python scripts/stores.py <plane>` does this step and writes `parts` with a type on each (see
+   [design-file.md](design-file.md)). By hand: weapons are separate models. `gamedata/flightmodels/<plane>.blk` in `aces.vromfs.bin` lists the
    weapon blks, and each weapon blk names its `mesh`. Containers name further weapon blks; follow those too.
    Extract each mesh from `content/base/res/aces.grp`:
    ```sh
@@ -282,7 +284,7 @@ In game: the operator opens the plane, Customization, and picks the user skin
 | `lettering`, `kill_marks` | `center` and `start` [X, Z] under the canopy: `fit.side_spot` (canopy rear + 0.9 m, sill - 0.25 m), kill marks +0.3 m X, +0.18 m Z from the lettering. Check no glass or untextured part sits over them |
 | `accents` | Boxes (`min`, `max`): one named `nose cone` (the whole radome from its seam) and one named `pitot`. `whole` true paints only parts fully inside the box (needed when the box also holds an intake lip) |
 | `keep` | Tyres and nozzle petals, as boxes holding those parts whole. The box whose `what` holds "nozzle" is painted red |
-| `parts` | Every store, pylon, launcher, pod and inner texture: a texture name on the plane mesh, or `{name, model}`; `model` may be a list of models sharing the texture. A part on another model is a store (red nose). `"store": false` keeps a part plain (racks, sensor pods); `"store": true` makes a part on the plane's own model a store |
+| `parts` | Every store, pylon, launcher, pod and inner texture: a texture name on the plane mesh, or `{name, model, type}`; `model` may be a list of models sharing the texture and defaults to the plane's model; `tex` names a texture not ending in `_c`. `type` picks the look from the design's `stores` slot; `scripts/stores.py` writes it. A part without a type on another model takes the `default` store look. `"store": false` keeps a part plain (racks, sensor pods); `"store": true` gives an untyped part on the plane's own model the `default` store look |
 | `emblems`, `wingtips` | Read by `picker.py` for the picker's fit data (`emblems` sets its emblem box, `wingtips` its tip boxes). The Devil Company look draws no dragon and no tips |
 
 ### Plane values
@@ -402,7 +404,8 @@ fuselage and fin, both wing lower surfaces and one tailplane lower surface.
 - Textures not ending in `_c`: a store or part texture can be `<name>_a`. Cover inner-structure textures
   too, or stock grey shows at control surface gaps.
 - Parts: pylons, launchers, gun pods and stores have their own game textures, which the template does not
-  cover. Each must be listed in `parts`, or it keeps the stock camo next to the black skin. The operator
+  cover. Each must be listed in `parts` (`scripts/stores.py` lists them), or it keeps the stock camo next to
+  the black skin. The operator
   confirmed in game that stores and drop tanks pick up the skin this way.
 - Gear doors in `keep`: a box around the whole landing gear also keeps the gear doors, which then show stock
   grey on the underside. Keep only the tyres.

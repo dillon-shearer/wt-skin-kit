@@ -26,9 +26,33 @@ SHOT_W, SHOT_H = 800, 500
 SHEET_W = 1600
 
 
+def store_legend(cfg, d):
+    kinds = []
+    for part in cfg.get("parts", []):
+        part = {"name": part, "model": cfg["model"]} if isinstance(part, str) else dict(part, model=part.get("model", cfg["model"]))
+        kinds.append(build.part_kind(part, cfg))
+    rows = []
+    for kind in dict.fromkeys(k for k in kinds if k is not None):
+        look = designfile.store_look(d, kind)
+        nose = look["nose_color"] is not None
+        rows.append({
+            "type": "other stores" if kind == "default" else kind.replace("_", " "),
+            "color": look["color"],
+            "finish": look["finish"],
+            "base": look["base_color"],
+            "nose_color": look["nose_color"],
+            "nose_finish": look["nose_finish"] if nose else None,
+            "nose_length": look["nose_length"] if nose else None,
+            "parts": kinds.count(kind),
+        })
+    return rows
+
+
 def page_html(plane, d):
     spec = next((p for p in picker.PLANES if p["id"] == plane), {"id": plane, "name": plane})
     data = picker.plane_data(spec)
+    plane_file = ROOT / "planes" / f"{plane}.json"
+    cfg = json.loads(plane_file.read_text(encoding="utf-8")) if plane_file.exists() else {"model": plane, "parts": []}
     info = {
         "design": d["_folder"].name,
         "name": d["name"],
@@ -36,6 +60,7 @@ def page_html(plane, d):
         "plane": plane,
         "slots": list(designfile.SLOTS),
         "used": [k for k in designfile.SLOTS if k in d],
+        "stores": store_legend(cfg, d),
     }
     html = (HERE / "picker.html").read_text(encoding="utf-8")
     blob = ("window.PLANES = " + json.dumps([data], separators=(",", ":")) + ";\nwindow.ART = " + json.dumps(designfile.art(d))

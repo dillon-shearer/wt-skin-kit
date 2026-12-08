@@ -1,6 +1,6 @@
 {
   "name": "Devil Company",
-  "version": 1,
+  "version": 2,
   "skin_name": "O0PS-Devil-Company-{plane}",
   "base": {"color": "#050506", "finish": "metallic", "panel_lines": "light", "weathering": 0.12},
   "fin": {
@@ -29,5 +29,12 @@
   "exhaust_nozzle": "#9e1b22",
   "motto": {"text": "THE SWORD, OUR ORATOR", "place": "wings", "font": "Castellar", "size": 1.15, "color": "#9e1b22", "finish": "satin", "cut": true},
   "stencils": {"set": "full", "color": "grey"},
-  "stores": {"color": "base", "nose_color": "#9e1b22", "nose_finish": "satin"}
+  "stores": {
+    "default": {"color": "base", "nose_color": "#9e1b22", "nose_finish": "satin"},
+    "countermeasure_pod": {"color": "base"},
+    "gun_pod": {"color": "base"},
+    "targeting_pod": {"color": "base"},
+    "pylon": {"color": "base"},
+    "launcher": {"color": "base"}
+  }
 }
