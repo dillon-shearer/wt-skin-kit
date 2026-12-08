@@ -9,7 +9,9 @@ the real guide. The Dragon Crew design and its rules stay in DWD.
 
 | Path | What |
 |---|---|
-| `scripts/design.py` | Builds a picker design for one plane, renders it and writes the contact sheet |
+| `scripts/build.py` | Builds one plane: skin, proof contact sheet, optional install; records it in `planes/built.json` |
+| `scripts/status.py` | Shows each plane's built design version against the design's current version |
+| `scripts/design.py` | The build code `build.py` runs (picker design projected onto the game texture); `--check` checks a design file |
 | `scripts/picker.py`, `scripts/picker.html` | Builds the design picker: one offline HTML file with a 3D preview of the planes |
 | `scripts/preview.py` | Builds the fast one-plane preview of a design file, with optional screenshots |
 | `scripts/render.py` | Blender script: mesh + skin textures in, PNG renders out |
@@ -18,6 +20,7 @@ the real guide. The Dragon Crew design and its rules stay in DWD.
 | `scripts/livery.py` | Mesh, texture and install helpers that `design.py` and `picker.py` import |
 | `designs/devil-company/` | The locked Devil Company design `design.json`, its decisions log `DECISIONS.md` and its art `devil.svg` (format: [design-file.md](design-file.md)) |
 | `planes/<plane>.json` | Per-plane placement file |
+| `planes/built.json` | One entry per plane and design: the design version it was built from, the date and the color TGA sha256 |
 | `tools/wt-unpack/bin/` | The extractor, installed by cargo (not committed) |
 | `models/<model>/` | Extracted glTF with UVs and the game's own textures as PNG (not committed) |
 | `templates/<plane>/` | Copy of the game's template from `UserSkins` (not committed) |
@@ -225,22 +228,23 @@ design's own `*.svg`; `devil.svg` carries the devil, devil head, trident and sta
 Dragon Crew art (the dragon emblem, the slashed-zero figure, the `kill` kill-mark style) have no art in this
 repo.
 
-## Build a plane (design.py)
+## Build a plane (build.py)
 
 ```sh
-python scripts/design.py <plane>
-python scripts/design.py <plane> --no-render --install
+python scripts/build.py <plane>
+python scripts/build.py <plane> --install
 ```
 
-The first reads `planes/<plane>.json` (key `design` names the design folder), builds
+It builds exactly one plane; there is no "all" option, and `template_*` names are refused. The first reads `planes/<plane>.json` (key `design` names the design folder), builds
 `out/skins/O0PS-Devil-Company-<plane>/` (the name comes from the design's `skin_name`), renders it with
 Blender (`-b -t 4`, `--sheet`) to `out/renders/<plane>/` and writes `contact_sheet.png` there. About 2
-minutes to build plus 2 to render. The second installs to `UserSkins/O0PS-Devil-Company-<plane>`.
+minutes to build plus 2 to render. The second also installs to `UserSkins/O0PS-Devil-Company-<plane>`.
+On success it records the build in `planes/built.json` (commit it): plane, design, design name, design
+version, date and the sha256 of the color TGA. A rebuild replaces that plane's entry for that design.
 
 | Option | Meaning |
 |---|---|
 | `--design` | Another design: a folder name in `designs/`, or a folder or `design.json` path |
-| `--check` | `--check <design>`: only check the design file (see [design-file.md](design-file.md)) |
 | `--no-render` | Build the skin only |
 | `--install` | Also copy the skin to `UserSkins\<name>` (`template_*` names are refused) |
 | `--out`, `--renders` | Other parent folders for the skin and the renders |
@@ -293,6 +297,28 @@ MiG-21 Bison: template 4096. Fin badge [-4.80, 1.65] height 0.5; lettering [3.6,
 0.38]; nose cone the intake shock cone (`whole` box X 6.2 to 7.8); pitot X 6.95 to 8.6, Z 0.3 to 0.45;
 nozzle petals X -5.1 to -4.7. Wing root 0.573 m, tip 3.573 m; flap hinge about 0.75 m ahead of the trailing
 edge. Tailplanes plain black. 5 store models.
+
+## Versions and rebuilds
+
+Every finished plane records the design version it was built from in `planes/built.json`. See where each
+plane stands (it builds nothing and always exits 0):
+
+```sh
+python scripts/status.py
+python scripts/status.py --design <design>
+```
+
+One row per plane file and design: the built version, the design's current version and `current`,
+`behind` or `not built`. `--design` compares every plane against that design (a name in `designs/`, or a
+folder or `design.json` path, such as a scratch copy) instead of each plane's own.
+
+The rule: a plane that is behind stays behind until the operator asks for its rebuild. Nothing is rebuilt
+on its own, and no ticket goes back to redo a plane because the design or the guidance changed. When the
+operator asks, rebuild that one plane and install it:
+
+```sh
+python scripts/build.py <plane> --install
+```
 
 ## Render a skin (render.py)
 
@@ -388,7 +414,7 @@ fuselage and fin, both wing lower surfaces and one tailplane lower surface.
 
 ## Review checklist
 
-Build with `design.py` (contact sheet) and render one store, then check every view before installing:
+Build with `build.py` (contact sheet) and render one store, then check every view before installing:
 
 - top: seraph feathers in each wing (and canards), one clean set of red outlines, stopping cleanly behind
   the leading-edge stripe and short of the tip; the labyrinth stripe smooth; "THE SWORD," left and "OUR

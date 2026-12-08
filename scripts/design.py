@@ -550,37 +550,15 @@ def render(cfg, skin, out):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="design.py", description="Build a design (designs/<design>/design.json; default: the plane file's design) for one plane, render it and write the contact sheet. With --check, only check a design file.")
-    p.add_argument("jet", nargs="?", help="plane name: planes/<plane>.json and templates/<plane>/")
-    p.add_argument("--check", metavar="DESIGN", help="check designs/<DESIGN>/design.json (or a folder or design.json path) and exit 0 if it is good, 1 naming the bad key")
-    p.add_argument("--design", help="a design name in designs/, or a folder or design.json path; default the plane file's design")
-    p.add_argument("--out", default=str(ROOT / "out" / "skins"), help="parent folder for the skin")
-    p.add_argument("--renders", default=str(ROOT / "out" / "renders"), help="parent folder for the renders and contact sheet")
-    p.add_argument("--no-render", action="store_true", help="build the skin only")
-    p.add_argument("--install", action="store_true", help="also copy the skin to War Thunder's UserSkins")
+    p = argparse.ArgumentParser(prog="design.py", description="Check a design file. To build a plane, use scripts/build.py <plane>.")
+    p.add_argument("--check", metavar="DESIGN", required=True, help="check designs/<DESIGN>/design.json (or a folder or design.json path) and exit 0 if it is good, 1 naming the bad key")
     a = p.parse_args()
-    if a.check:
-        try:
-            d = designfile.load(a.check)
-        except designfile.DesignError as e:
-            print(f"{a.check}: {e}")
-            sys.exit(1)
-        print(f"{a.check}: good, {d['name']} version {d['version']}")
-        return
-    if not a.jet:
-        p.error("give a plane name, or --check <design>")
-    cfg = json.loads((ROOT / "planes" / f"{a.jet}.json").read_text(encoding="utf-8"))
-    d = a.design or cfg.get("design")
-    if not d:
-        raise SystemExit(f"planes/{a.jet}.json names no design; pass --design")
     try:
-        dest, name, cfg = build(a.jet, d, Path(a.out).resolve(), ROOT / "out" / "design")
+        d = designfile.load(a.check)
     except designfile.DesignError as e:
-        raise SystemExit(f"{d}: {e}")
-    if not a.no_render:
-        render(cfg, dest, Path(a.renders).resolve() / a.jet)
-    if a.install:
-        livery.install(dest, name)
+        print(f"{a.check}: {e}")
+        sys.exit(1)
+    print(f"{a.check}: good, {d['name']} version {d['version']}")
 
 
 if __name__ == "__main__":

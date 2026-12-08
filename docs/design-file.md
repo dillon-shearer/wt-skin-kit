@@ -17,12 +17,12 @@ Examples: [designs/example/](../designs/example/) (the smallest useful design) a
 
 ```sh
 python scripts/design.py --check <design>          # exit 0: good; exit 1: prints the bad slot or key
-python scripts/design.py <plane> --design <design> --no-render
+python scripts/build.py <plane> --design <design> --no-render
 python scripts/picker.py --design <design>          # the 3D picker, starting from this design
 ```
 
 `<design>` is a folder name in `designs/`, or a path to a design folder or its `design.json`. Without
-`--design`, `design.py` builds the design named by `design` in `planes/<plane>.json`. The skin folder is
+`--design`, `build.py` builds the design named by `design` in `planes/<plane>.json`. The skin folder is
 `out/skins/<skin_name with {plane} filled in>/`.
 
 ## Changing a design
