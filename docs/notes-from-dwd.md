@@ -379,11 +379,10 @@ fuselage and fin, both wing lower surfaces and one tailplane lower surface.
   Check both `out/design/<plane>/<layer>_c.png` and `_m.png` when a render shows doubled patterns.
 - The wing outline table has jags at the tip and at a dogtooth (Gripen). Anything following the raw leading
   edge zigzags there; use the smoothed edge `geo.LEs` and stop short of the tip.
-- Wingtip rails are part of the plane mesh. The outline walk used to start at the outermost up-facing row, so
-  on the Gripen the wing tip was read on the missile rail and the outer feathers were stretched onto it.
-  Panel seams, fences and pylon roots also left one-row notches in the LE/TE table that put V kinks in the
-  stripe. `fit.py` now drops rows past a jump of more than 0.25 m in the outer 15% of span (`trim_tip`) and
-  replaces rows more than 0.05 m off a 9-row median (`clean_stations`), on the wing, canards and tailplanes.
+- Panel seams, fences and pylon roots leave one-row notches in the LE/TE table that put V kinks in the
+  stripe. `fit.py` `clean_stations` replaces rows more than 0.05 m off a 9-row median, on the wing, canards
+  and tailplanes. Do not trim the outline at a wingtip rail: on the Gripen that pulls the art well short of
+  the tip, and the operator rejected it (ticket #11).
 - Flat red next to metallic black looks like crayon. Red parts that stand alone (cone, nozzle) take the base
   finish.
 - Glass or untextured parts (empty texture, `*glass*` material) render grey and cannot be painted. Look for
