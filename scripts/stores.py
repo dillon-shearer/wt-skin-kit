@@ -32,7 +32,7 @@ class Game:
     def __init__(self, game, tool):
         self.game, self.tool, self.cache = Path(game), Path(tool), {}
         if not self.tool.exists():
-            raise SystemExit(f"no wt-unpack at {self.tool}; build it as in docs/notes-from-dwd.md")
+            raise SystemExit(f"no wt-unpack at {self.tool}; build it as in README.md")
         if not (self.game / "aces.vromfs.bin").exists():
             raise SystemExit(f"no War Thunder install at {self.game}; pass --game")
 
@@ -149,7 +149,7 @@ def find(cfg, game, fm_text, models_root, log=print):
     found, unclassified, skipped, failed = {}, [], [], []
     plane_gltf = models_root / model / f"{model}.gltf"
     if not plane_gltf.exists():
-        raise SystemExit(f"missing mesh {plane_gltf}; extract the plane first (docs/notes-from-dwd.md)")
+        raise SystemExit(f"missing mesh {plane_gltf}; extract the plane first (docs/new-plane.md)")
     main = f"{cfg['prefix'].lower()}_c"
     for stem in textures(plane_gltf):
         if stem == main:

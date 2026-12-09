@@ -13,14 +13,14 @@ Every claim names where it comes from:
 - [Old wiki] is https://old-wiki.warthunder.com/PBR_texture_compliance. It returned HTTP 401 when fetched on
   2026-12-08, so only a search engine summary of it was read. Treat it as weak.
 - [Forum] is the community thread https://forum.warthunder.com/t/help-user-skins/199787 (not Gaijin staff).
-- [DWD] is [notes-from-dwd.md](notes-from-dwd.md): what the operator saw in game while building the Dragon
+- [DWD] is the DWD repo's notes, now in [lessons.md](lessons.md): what the operator saw in game while building the Dragon
   Crew and Devil Company skins in the DWD repo.
 - "Tested locally" means a command run on this PC against the installed game, read only. The commands use
   these names:
 
   ```sh
   WT="C:/Program Files (x86)/Steam/steamapps/common/War Thunder"
-  W=tools/wt-unpack/bin/wt-unpack.exe   # wt-unpack v0.5.1, rev e2ef494, built as in notes-from-dwd.md
+  W=tools/wt-unpack/bin/wt-unpack.exe   # wt-unpack v0.5.1, rev e2ef494, built as in the README
   ```
 
   "The local UserSkins survey" means the 61 `.blk` files and 539 textures in the 37 folders of

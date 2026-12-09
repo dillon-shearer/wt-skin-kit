@@ -260,7 +260,7 @@ those meshes, and every texture of the plane model that is not the main skin, th
 inner structure, glass or flame, becomes a part with a type. It prints each part with its type and source,
 the textures it could not classify (written without a type, so they take the base paint) and the textures
 it left out. Parts already in the plane file stay in place and keep their keys; new parts are added after
-them. It needs the game installed and `tools/wt-unpack` built (see [notes-from-dwd.md](notes-from-dwd.md)),
+them. It needs the game installed and `tools/wt-unpack` built (see the [README](../README.md)),
 and it only reads the game folder.
 
 ## What `--check` refuses
