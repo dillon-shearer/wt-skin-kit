@@ -122,6 +122,15 @@ Do: list the mesh primitives with their bounds (glTF is X, Z up as Y, side as Z)
 found by their dark stock color. The preview also skips `_inside` textures, so speed brakes there show
 stock grey; the build paints them.
 
+**The nozzle color shows only inside the tailpipe (F-5E FCU).**
+Why: `keep` takes whole mesh parts. On the F-5E the outer nozzle ring is part of the large tail part, so only
+the inner petals are separate parts the nozzle box can catch.
+Do: nothing. Box the petals; the ring keeps the base paint.
+
+**Side lettering runs into a probe or fairing on one side only (F-5E FCU).**
+Why: the refuelling probe fairing is on the left side only, under the canopy.
+Do: move `lettering` and `kill_marks` below it, at the same height on both sides.
+
 **`wt-unpack model` says a store is not found.**
 Why: some stores are not in `aces.grp` but in `aircrafts/air.grp` (`alkan_tsc`, `us_bru61`, `b_8m`).
 Do: `stores.py` looks in both. By hand, try `air.grp`.
@@ -199,3 +208,4 @@ Plane tickets add a row here.
 | MiG-21 Bison, `mig-21_bison` | 4096 | template | `mig_21_bison`, `aircrafts/ussr_mig_21.grp` | `<prefix>_n` | [-4.80, 1.65], height 0.5 | [3.6, 0.2], [3.9, 0.38] | Intake shock cone, `whole` box X 6.2 to 7.8 | X 6.95 to 8.6, Z 0.3 to 0.45 | Petals X -5.1 to -4.7 | 0.573 m, 3.573 m | Delta with tailplanes: tailplanes plain black. Flap hinge about 0.75 m ahead of the trailing edge. Mirrored UVs on the nose sides ahead of X 4.75 and spine pieces |
 | F-16A Block 10 Netz, `f_16a_block_10_netz_mod` | 4096 | template | `f_16a_block_10_netz_mod`, `aircrafts/usa_f_16.grp` | `<prefix>_n` | [-5.0, 2.0], height 0.5 | [4.23, 0.29], [4.53, 0.47] | Radome seam X 6.28 | X 8.0 to 8.54, Z -0.28 to -0.15 | Petals X -6.3 to -5.25 | 1.091 m, 4.691 m | Wingtip AIM-9 rails typed `launcher`, plain black; outline not trimmed. Gear stowed in the mesh: tyres main X 0.01 to 0.68, nose X 1.72 to 2.2. Centerline 300 gal tank (tank and pylon in one texture) typed `drop_tank`. `f_16a_block_10_inside` added by hand. 24 parts |
 | Su-30MKK, `su_30mkk` | 64 x 64 | [4096, 4096] | `su_30mkk`, `aircrafts/air.grp` | `<prefix>_n` | [-4.4, 2.2], `y` 2.19, height 0.5: outer face of each fin | [5.8, 0.55], [6.1, 0.73]: under the rear cockpit, canopy glass from X 4.91 | Radome seam X 10.32 | X 12.95 to 13.85, Z -0.65 to -0.4 | One box round both engines, X -6.9 to -5.6 | 2.076 m, 7.236 m | Twin fins and twin engines. Swept flaperon Y 2.16 to 5.34, chord about 1.3 m. Nose wheels X 6.8 to 7.46 kept; the main gear on the skin texture is doors and struts. 55 parts: `su_27sm_inside` added by hand; cockpit textures (`su_30mk2v_venezuela_blister`, `su_30sm_1`) and propeller masks left out. Stores in `aces.grp` except `b_13`, `b_8m`, `mbd3_u6_68` (`aircrafts/air.grp`) |
+| F-5E FCU (Thailand), `f-5e_fcu_thailand` | 4096 | template | `f_5e_fcu_thailand`, `aircrafts/usa_f_5.grp` | `f_5e_aidc_n` | [-4.75, 1.35], height 0.5: the kit fits it to the upper fin | [3.2, 0.08], [3.5, 0.26]: below the left-only refuelling probe fairing (bottom Z 0.34) on both sides | Radome seam X 6.6 | X 7.9 to 8.3, Z -0.13 to -0.10 | Petals of both engines, X -6.0 to -5.8; the outer ring is part of the tail and stays base | 0.8 m, 3.9 m (wing parts end at Y 3.91) | Wingtip launch rails are on the main texture (Y 3.88 to 4.0), not wing; the outline stops at them, so they stay plain black. Gear stowed in the mesh: main tyres X -1.14 to -0.59 lying flat, nose tyre X 4.95 to 5.34. `f_5a_inside` (`tex` `f_5a_inside_a`) added by hand; `aero_5a` racks unclassified, plain base. 21 parts, stores in `aces.grp` except `aero_7a` and `lau_10a` (`aircrafts/air.grp`). One preview round, one build |
