@@ -50,6 +50,10 @@ class WingFlapsSweptTest(unittest.TestCase):
         slat = [[te(3.0) + 3.0, 3.0, 0], [te(3.0) + 3.5, 3.0, 0], [te(5.0) + 3.0, 5.0, 0], [te(5.0) + 3.5, 5.0, 0]]
         self.assertEqual(self.flaps(slat), [])
 
+    def test_swept_part_with_a_deep_chord_is_not_a_flap(self):
+        wing = [[te(2.2), 2.2, 0], [te(2.2) + 2.0, 2.2, 0], [te(5.3), 5.3, 0], [te(5.3) + 2.0, 5.3, 0]]
+        self.assertEqual(self.flaps(wing), [])
+
 
 if __name__ == "__main__":
     unittest.main()
