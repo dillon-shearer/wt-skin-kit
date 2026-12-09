@@ -1,4 +1,5 @@
 [
+  {"plane": "f-5e_fcu_thailand", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "e67c7882acce14713e6a32290ebb118f747f21983a1e41d05d15166f8f557737"},
   {"plane": "f_16a_block_10_netz_mod", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "9f19e877e198c2b9d143e6f2682f28c84cc32f7c05479cdb188eccda05a1d3ca"},
   {"plane": "mig-21_bison", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "bc5aa57a2b3104e4ca7467f6723d6e66a4b7e6eb2d274c3e53e176d66bc9a2bf"},
   {"plane": "saab_jas39c_south_africa", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "f16ae8be9d68355809f0655cfd3ba2243894e6d415e92fb7bc4e0bfad4ff27fe"},

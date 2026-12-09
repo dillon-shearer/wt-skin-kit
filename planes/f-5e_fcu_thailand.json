@@ -1,0 +1,41 @@
+{
+  "model": "f_5e_fcu_thailand",
+  "prefix": "f_5e_fcu_thailand",
+  "normal": "f_5e_aidc_n",
+  "design": "devil-company",
+  "fin_badge": {"center": [-4.75, 1.35], "height": 0.5, "max_offset": 0.2},
+  "lettering": {"center": [3.2, 0.08], "height": 0.14, "max_offset": 0.7},
+  "kill_marks": {"count": 5, "start": [3.5, 0.26], "height": 0.09, "gap": 0.03, "max_offset": 0.7},
+  "accents": [
+    {"what": "nose cone", "min": [6.6, -0.5, -0.5], "max": [7.9, 0.5, 0.3]},
+    {"what": "pitot boom", "min": [7.9, -0.05, -0.15], "max": [8.3, 0.05, -0.08]}
+  ],
+  "keep": [
+    {"what": "main wheels", "min": [-1.15, -0.92, -0.41], "max": [-0.585, 0.92, -0.18]},
+    {"what": "nose wheel", "min": [4.94, -0.11, -0.36], "max": [5.35, 0.11, 0.05]},
+    {"what": "exhaust nozzle petals", "min": [-6.0, -0.55, -0.25], "max": [-5.8, 0.55, 0.3]}
+  ],
+  "parts": [
+    {"name": "f_5a_inside", "model": "f_5e_fcu_thailand", "tex": "f_5a_inside_a"},
+    {"name": "750_lb_blu_27_finned", "model": "750_lb_blu_27_unfinned", "type": "bomb"},
+    {"name": "aero_5a", "model": "f_5e_fcu_thailand"},
+    {"name": "aero_7_olive", "model": "aero_7a", "type": "rocket"},
+    {"name": "f_5e_fcu_thailand_corner_adapter", "model": "f_5e_fcu_thailand", "type": "launcher"},
+    {"name": "lau_7", "model": "f_5e_fcu_thailand", "type": "launcher"},
+    {"name": "python_3", "model": "python_3", "type": "missile"},
+    {"name": "us_1000lb_mk_83_ldgp", "model": "us_1000lb_mk_83_ldgp", "type": "bomb"},
+    {"name": "us_150gal_drop_tank", "model": "us_150gal_fuse_drop_tank", "type": "drop_tank"},
+    {"name": "us_150gal_early_drop_tank", "model": "us_150gal_early_drop_tank", "type": "drop_tank"},
+    {"name": "us_2000lb_mk_84_ldgp", "model": "us_2000lb_mk_84_ldgp", "type": "bomb"},
+    {"name": "us_2_75in_ffar", "model": "us_2_75in_ffar", "type": "rocket"},
+    {"name": "us_500lb_mk_82_ldgp", "model": "us_500lb_mk_82_ldgp", "type": "bomb"},
+    {"name": "us_500lb_mk_82_snakeye", "model": "us_500lb_mk_82_snakeye_na", "type": "bomb"},
+    {"name": "us_750lb_m117_cone_a", "model": "us_750lb_m117_cone_45", "tex": "us_750lb_m117_cone_a", "type": "bomb"},
+    {"name": "us_agm_65b", "model": "us_agm_65b", "type": "missile"},
+    {"name": "us_aim_9p4_sidewinder", "model": "us_aim_9p4_sidewinder", "type": "missile"},
+    {"name": "us_gpu_5a_pod", "model": "f_5e_fcu_thailand", "type": "gun_pod"},
+    {"name": "us_lau_10a", "model": "lau_10a", "type": "rocket"},
+    {"name": "us_lau_117", "model": "f_5e_fcu_thailand", "type": "launcher"},
+    {"name": "us_zuni", "model": "us_zuni_wafar_mk32_rocket", "type": "rocket"}
+  ]
+}
