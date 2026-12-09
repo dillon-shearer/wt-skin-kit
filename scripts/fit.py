@@ -275,6 +275,9 @@ def main():
     for du in (0, 1):
         for dv in (0, 1):
             img[v[ok].astype(int) + dv, u[ok].astype(int) + du] = shade[ok, None]
+    if svg is not None and not svg.exists():
+        print(f"\nno emblem preview: {svg} not found")
+        svg = None
     if svg is not None:
         shape = livery.load_shape(svg, "emblem")
         smin, smax = shape.min(0), shape.max(0)
