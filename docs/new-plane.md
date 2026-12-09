@@ -80,12 +80,18 @@ Write `planes/<plane>.json` with the keys you know so far. Start from
 | `size` | Only when the template is small: [4096, 4096] | Step 1 |
 | `design` | The design folder name in `designs/` | The user's design |
 | `fin_badge` | `center` [X, Z] on the fin, `height` (0.5 on a fighter), `max_offset` (0.2) | Middle of the fin side. The kit fits the badge inside the fin outline, so a rough spot is enough |
-| `lettering` | `center` [X, Z] under the canopy, `height` 0.14, `max_offset` 0.7 | Start 0.9 m forward of the canopy's rear edge and 0.25 m below the canopy sill. Then check the preview's left and right views |
+| `lettering` | `center` [X, Z] under the canopy, `height` 0.14, `max_offset` 0.7 | Start 0.9 m forward of the canopy's rear edge and 0.25 m below the canopy sill. Then check the preview's left and right views. If a probe, fairing or strake sits there on either side, move the whole group below it, at the same height on both sides |
 | `kill_marks` | `start` [X, Z], `count`, `height` 0.09, `gap` 0.03, `max_offset` 0.7 | 0.3 m forward and 0.18 m up from the lettering |
 | `accents` | Boxes whose `what` text holds `nose cone` or `pitot` | The radome seam on the stock texture (step 7), and the pitot boom at its real height. Add `"whole": true` to paint only parts fully inside the box |
-| `keep` | Boxes of parts left unpainted: tyres, and the exhaust nozzle petals (a `what` holding "nozzle" gets the design's nozzle color) | Box the tyres only, not the whole gear |
+| `keep` | Boxes of parts left unpainted: tyres, and the exhaust nozzle petals (a `what` holding "nozzle" gets the design's nozzle color) | Box the tyres only, not the whole gear. A box keeps only mesh parts that lie fully inside it, so list the parts with their bounds (see "Find a part's box" below). Gear stowed in the mesh still needs its tyres boxed: in game it comes down |
 | `parts` | Every store, pylon, launcher, pod and inner-structure texture | Step 4 |
 | `wingtips`, `emblems` | Optional. Tip boxes and an emblem box for the picker's fit data | Leave out unless a design needs them |
+
+**Find a part's box.** The stock paint render (step 7) shows where things are, but not in meters. For exact
+boxes, list the mesh parts that use the color texture with their bounds, in a scratch script outside the repo:
+`livery.load_mesh(Path("models/<model>/<model>.gltf"), "<prefix>_c")` returns the triangles `P` (X, Y, Z) and
+the part id of each triangle; print each part's min and max. Tyres are the round parts (the same size in two
+axes), nozzle petals the small dark parts at the tail.
 
 Get the mesh's size and wing edge:
 
@@ -113,7 +119,11 @@ Then add by hand:
   `saab_jas39a_inside_c.png`): `{"name": "saab_jas39a_inside", "model": "saab_jas39c"}`. Without them stock
   grey shows at control-surface gaps;
 - `"store": false` on a sensor pod with glass windows (a red nose looks wrong on it);
-- `"tex": "<name>_a"` on a part whose texture does not end in `_c`.
+- `"tex": "<name>_a"` on a part whose texture does not end in `_c` (F-5E FCU:
+  `{"name": "f_5a_inside", "model": "f_5e_fcu_thailand", "tex": "f_5a_inside_a"}`).
+
+`stores.py` may print `could not classify (kept without a type, painted as plain base)`. The part stays in
+`parts` and gets the base paint, like a pylon. Add a `type` only if the design paints that kind differently.
 
 ## 5. Preview
 
@@ -121,7 +131,9 @@ Then add by hand:
 python scripts/preview.py <plane> --shots
 ```
 
-Read `out/preview/<design>-<plane>/sheet.png`. Check every marking: on the plane, off glass, not cut by a
+Read `out/preview/<design>-<plane>/sheet.png`, then each view on its own in the same folder (`left.png`,
+`right.png`, `fin.png`, ...): on the sheet a view is only about 530 pixels wide, too small to see a marking
+touch a probe or a seam. Check every marking: on the plane, off glass, not cut by a
 seam, reading the right way on both sides. Move a spot in the plane file and run it again. It takes a few
 seconds.
 
