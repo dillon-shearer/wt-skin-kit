@@ -12,6 +12,11 @@ Do: nothing per plane. The motto is placed ahead of the hinge line (`wing_flaps`
 `drawWingMotto` in `picker.html`). Never slide one half of the motto to dodge a gap: the halves then sit in
 different spots on each wing.
 
+**The motto sits on a swept flaperon (Su-30MKK).**
+Why: `wing_flaps` first looked only for flaps less than 1.2 m long in X, and a swept flaperon spans about 2 m.
+Do: nothing per plane. `wing_flaps` also finds a swept flap whose aft edge is on the trailing edge and whose
+chord is under 1.5 m, in 0.25 m slices. Check in the top view that the motto sits ahead of the hinge line.
+
 **Motto halves of different sizes, or one running off the wing.**
 Why: the two halves have different lengths.
 Do: nothing. Both halves now share the smaller size and stay inside the wing.
@@ -106,6 +111,10 @@ that stores and drop tanks pick up the skin this way.
 Why: a `keep` box around the whole landing gear also keeps the doors.
 Do: box only the tyres.
 
+**One nozzle red, the other left stock (twin engines).**
+Why: the build and the preview paint only the first `keep` box whose `what` holds "nozzle".
+Do: one box around both nozzles (Su-30MKK: X -6.9 to -5.6, Y -1.85 to 1.85).
+
 **`wt-unpack model` says a store is not found.**
 Why: some stores are not in `aces.grp` but in `aircrafts/air.grp` (`alkan_tsc`, `us_bru61`, `b_8m`).
 Do: `stores.py` looks in both. By hand, try `air.grp`.
@@ -181,3 +190,4 @@ Plane tickets add a row here.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Gripen C (South Africa), `saab_jas39c_south_africa` | 64 x 64 | [4096, 4096] | `saab_jas39c`, `aircrafts/air.grp` | `saab_jas39c_n` | [-3.95, 1.75], height 0.5 | [5.139, -0.118], [5.439, 0.062]: 0.15 m aft of the first spot so "DEVIL COMPANY" clears a glass light strip (X 5.6 to 5.79, Z -0.26 to -0.21) | Radome seam X 6.58 | X 8.2 to 9.26, Z -0.45 | X -5.9 to -5.0 | 1.116 m, 4.316 m; canards 1.116 to 2.296 m | Delta with canards: canards take the wing art. Tyres main X 0.75 to 1.42, nose X 3.55 to 3.93. Litening pod plain (`"store": false`). 23 store models, all in `aces.grp` except `alkan_tsc` and `us_bru61` (`aircrafts/air.grp`) |
 | MiG-21 Bison, `mig-21_bison` | 4096 | template | `mig_21_bison`, `aircrafts/ussr_mig_21.grp` | `<prefix>_n` | [-4.80, 1.65], height 0.5 | [3.6, 0.2], [3.9, 0.38] | Intake shock cone, `whole` box X 6.2 to 7.8 | X 6.95 to 8.6, Z 0.3 to 0.45 | Petals X -5.1 to -4.7 | 0.573 m, 3.573 m | Delta with tailplanes: tailplanes plain black. Flap hinge about 0.75 m ahead of the trailing edge. Mirrored UVs on the nose sides ahead of X 4.75 and spine pieces |
+| Su-30MKK, `su_30mkk` | 64 x 64 | [4096, 4096] | `su_30mkk`, `aircrafts/air.grp` | `<prefix>_n` | [-4.4, 2.2], `y` 2.19, height 0.5: outer face of each fin | [5.8, 0.55], [6.1, 0.73]: under the rear cockpit, canopy glass from X 4.91 | Radome seam X 10.32 | X 12.95 to 13.85, Z -0.65 to -0.4 | One box round both engines, X -6.9 to -5.6 | 2.076 m, 7.236 m | Twin fins and twin engines. Swept flaperon Y 2.16 to 5.34, chord about 1.3 m. Nose wheels X 6.8 to 7.46 kept; the main gear on the skin texture is doors and struts. 55 parts: `su_27sm_inside` added by hand; cockpit textures (`su_30mk2v_venezuela_blister`, `su_30sm_1`) and propeller masks left out. Stores in `aces.grp` except `b_13`, `b_8m`, `mbd3_u6_68` (`aircrafts/air.grp`) |

@@ -211,11 +211,19 @@ def wing_flaps(cfg, ol):
         if q[:, 1].min() * q[:, 1].max() < 0:
             continue
         ay = np.abs(q[:, 1])
-        if ay.min() < w["root"] - 0.05 or ay.max() > w["tip"] + 0.05 or np.ptp(ay) < 0.3 or np.ptp(q[:, 0]) > 1.2:
+        if ay.min() < w["root"] - 0.05 or ay.max() > w["tip"] + 0.05 or np.ptp(ay) < 0.3:
             continue
-        if abs(q[:, 0].min() - float(np.interp((ay.min() + ay.max()) / 2, ys, te))) > 0.25:
+        if np.ptp(q[:, 0]) <= 1.2 and abs(q[:, 0].min() - float(np.interp((ay.min() + ay.max()) / 2, ys, te))) <= 0.25:
+            out.append([round(float(ay.min()), 3), round(float(ay.max()), 3), round(float(q[:, 0].max()), 3)])
             continue
-        out.append([round(float(ay.min()), 3), round(float(ay.max()), 3), round(float(q[:, 0].max()), 3)])
+        d = q[:, 0] - np.interp(ay, ys, te)
+        if abs(d.min()) > 0.25 or d.max() > 1.5:
+            continue
+        edges = np.linspace(ay.min(), ay.max(), int(np.ceil(np.ptp(ay) / 0.25)) + 1)
+        for a, b in zip(edges[:-1], edges[1:]):
+            near = d[(ay >= a - 0.3) & (ay <= b + 0.3)]
+            chord = float(near.max()) if len(near) else float(d.max())
+            out.append([round(float(a), 3), round(float(b), 3), round(float(np.interp(b, ys, te)) + chord, 3)])
     return sorted(out)
 
 

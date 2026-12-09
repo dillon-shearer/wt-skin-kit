@@ -43,6 +43,9 @@ saying so, in words, on a ticket.
 - 2026-12-08: fin: the devil capering with a raised trident, solid red on black, in a shield with a
   labyrinth border on the sides and base and an open top, red frame 2.5, size 1.55, fitted inside each fin
   outline. No slashed zero, no fin tip, no band, no number.
+- 2026-12-09: twin fins: the fin art goes on the outer face of each fin only, at the same height on both;
+  the inner faces stay plain base. Approved by the operator on the Su-30MKK preview (ticket #14). Not a
+  look change: `faces` stays `both`, the version stays 5.
 - 2026-12-08: by the pilot: "0OPS" (slashed zero) over "DEVIL COMPANY", Castellar, red, size 1.2, under the
   canopy on both sides, 5 red trident kill marks above. Decals are primary: nothing may sit on top of them;
   move lettering off glass or untextured parts in the plane file.

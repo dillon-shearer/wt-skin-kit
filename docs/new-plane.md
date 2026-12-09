@@ -203,8 +203,8 @@ yes). The plane file needs nothing for it. On a plane with canards and no tailpl
 paints the canard tips.
 
 **Twin fins** (Su-30MKK). The fin art goes on the outer face of each fin, drawn as seen from its own
-side, at the same height on both. The inner faces cannot be reached. Set `fin_badge` on one fin; check both
-in the preview.
+side, at the same height on both. The inner faces cannot be reached. Set `fin_badge` on one fin, with `y` the
+fin's distance from the centerline; check both in the preview.
 
 **Wingtip launch rails** (Gripen). The rail sits at the tip and has its own texture, typed `launcher`
 by `stores.py`. Do not trim the wing outline at the rail: the art then stops well short of the tip, and the
