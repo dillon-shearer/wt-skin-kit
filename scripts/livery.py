@@ -59,7 +59,7 @@ def template_files(tdir, prefix, normal_tex=None):
     return blks[0], color, normal
 
 
-def load_mesh(gltf, image_stem):
+def load_mesh(gltf, image_stem, drop_markers=False):
     g = json.loads(gltf.read_text(encoding="utf-8"))
     buf = (gltf.parent / g["buffers"][0]["uri"]).read_bytes()
 
@@ -101,7 +101,19 @@ def load_mesh(gltf, image_stem):
     U = np.concatenate(U).astype(np.float64)
     P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1).reshape(-1, 3, 3)
     N = np.stack([N[:, 0], -N[:, 2], N[:, 1]], 1).reshape(-1, 3, 3)
-    return P, N, U.reshape(-1, 3, 2), np.concatenate(prim), normal
+    U = U.reshape(-1, 3, 2)
+    prim = np.concatenate(prim)
+    if drop_markers:
+        keep = ~marker_tris(P, U)
+        P, N, U, prim = P[keep], N[keep], U[keep], prim[keep]
+    return P, N, U, prim, normal
+
+
+def marker_tris(P, U, uv_area=0.1, area=0.01):
+    du1, du2 = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]
+    ua = 0.5 * np.abs(du1[:, 0] * du2[:, 1] - du1[:, 1] * du2[:, 0])
+    pa = 0.5 * np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1)
+    return (ua >= uv_area) & (pa < area)
 
 
 def rasterize(U, W, H, budget=4_000_000):
