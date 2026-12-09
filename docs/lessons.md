@@ -106,6 +106,13 @@ that stores and drop tanks pick up the skin this way.
 Why: a `keep` box around the whole landing gear also keeps the doors.
 Do: box only the tyres.
 
+**No wheels in the stock render, so no spot for the tyre `keep` boxes.**
+Why: some meshes hold the gear stowed in its bays (F-16A Netz). `keep` keeps only primitives fully inside a
+box, so a guess catches nothing or the wrong part.
+Do: list the mesh primitives with their bounds (glTF is X, Z up as Y, side as Z) and box the tyre primitives,
+found by their dark stock color. The preview also skips `_inside` textures, so speed brakes there show
+stock grey; the build paints them.
+
 **`wt-unpack model` says a store is not found.**
 Why: some stores are not in `aces.grp` but in `aircrafts/air.grp` (`alkan_tsc`, `us_bru61`, `b_8m`).
 Do: `stores.py` looks in both. By hand, try `air.grp`.
@@ -181,3 +188,4 @@ Plane tickets add a row here.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Gripen C (South Africa), `saab_jas39c_south_africa` | 64 x 64 | [4096, 4096] | `saab_jas39c`, `aircrafts/air.grp` | `saab_jas39c_n` | [-3.95, 1.75], height 0.5 | [5.139, -0.118], [5.439, 0.062]: 0.15 m aft of the first spot so "DEVIL COMPANY" clears a glass light strip (X 5.6 to 5.79, Z -0.26 to -0.21) | Radome seam X 6.58 | X 8.2 to 9.26, Z -0.45 | X -5.9 to -5.0 | 1.116 m, 4.316 m; canards 1.116 to 2.296 m | Delta with canards: canards take the wing art. Tyres main X 0.75 to 1.42, nose X 3.55 to 3.93. Litening pod plain (`"store": false`). 23 store models, all in `aces.grp` except `alkan_tsc` and `us_bru61` (`aircrafts/air.grp`) |
 | MiG-21 Bison, `mig-21_bison` | 4096 | template | `mig_21_bison`, `aircrafts/ussr_mig_21.grp` | `<prefix>_n` | [-4.80, 1.65], height 0.5 | [3.6, 0.2], [3.9, 0.38] | Intake shock cone, `whole` box X 6.2 to 7.8 | X 6.95 to 8.6, Z 0.3 to 0.45 | Petals X -5.1 to -4.7 | 0.573 m, 3.573 m | Delta with tailplanes: tailplanes plain black. Flap hinge about 0.75 m ahead of the trailing edge. Mirrored UVs on the nose sides ahead of X 4.75 and spine pieces |
+| F-16A Block 10 Netz, `f_16a_block_10_netz_mod` | 4096 | template | `f_16a_block_10_netz_mod`, `aircrafts/usa_f_16.grp` | `<prefix>_n` | [-5.0, 2.0], height 0.5 | [4.23, 0.29], [4.53, 0.47] | Radome seam X 6.28 | X 8.0 to 8.54, Z -0.28 to -0.15 | Petals X -6.3 to -5.25 | 1.091 m, 4.691 m | Wingtip AIM-9 rails typed `launcher`, plain black; outline not trimmed. Gear stowed in the mesh: tyres main X 0.01 to 0.68, nose X 1.72 to 2.2. Centerline 300 gal tank (tank and pylon in one texture) typed `drop_tank`. `f_16a_block_10_inside` added by hand. 24 parts |
