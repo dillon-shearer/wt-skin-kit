@@ -1,0 +1,42 @@
+{
+  "model": "f_16a_block_10_netz_mod",
+  "prefix": "f_16a_block_10_netz_mod",
+  "design": "devil-company",
+  "fin_badge": {"center": [-5.0, 2.0], "height": 0.5, "max_offset": 0.2},
+  "lettering": {"text": "0OPS", "slashed_zero": true, "center": [4.23, 0.29], "height": 0.14, "max_offset": 0.7},
+  "kill_marks": {"count": 5, "start": [4.53, 0.47], "height": 0.09, "gap": 0.03, "max_offset": 0.7},
+  "accents": [
+    {"what": "nose cone", "min": [6.28, -0.6, -0.7], "max": [8.0, 0.6, 0.5]},
+    {"what": "pitot boom", "min": [8.0, -0.05, -0.28], "max": [8.6, 0.05, -0.15]}
+  ],
+  "keep": [
+    {"what": "main wheels", "min": [0.01, -0.69, -0.75], "max": [0.68, 0.69, -0.35]},
+    {"what": "nose wheel", "min": [1.72, -0.24, -0.84], "max": [2.2, 0.24, -0.63]},
+    {"what": "exhaust nozzle petals", "min": [-6.3, -0.6, -0.6], "max": [-5.25, 0.6, 0.6]}
+  ],
+  "parts": [
+    {"name": "f_16a_block_10_inside", "model": "f_16a_block_10_netz_mod"},
+    {"name": "750_lb_blu_27_finned", "model": "750_lb_blu_27_finned", "type": "bomb"},
+    {"name": "aero_7_white", "model": "lau_3a_white", "type": "rocket"},
+    {"name": "f_16a_block_10_drop_tank_pylon", "model": "f_16a_block_10_netz_mod", "type": "pylon"},
+    {"name": "f_16a_block_10_lattice", "model": "f_16a_block_10_netz_mod"},
+    {"name": "f_16a_block_10_launcher_aim9", "model": "f_16a_block_10_netz_mod", "type": "launcher"},
+    {"name": "f_16a_block_10_pylon1", "model": "f_16a_block_10_netz_mod", "type": "pylon"},
+    {"name": "f_16a_block_10_pylon2", "model": "f_16a_block_10_netz_mod", "type": "pylon"},
+    {"name": "mer_a", "model": ["pylon_mer", "pylon_ter9a"], "tex": "mer_a", "type": "launcher"},
+    {"name": "python_3", "model": "python_3", "type": "missile"},
+    {"name": "us_2000lb_gbu31_v1b_usaf", "model": "us_2000lb_gbu31_v1b_usaf", "type": "bomb"},
+    {"name": "us_2000lb_mk_84_ldgp", "model": "us_2000lb_mk_84_ldgp", "type": "bomb"},
+    {"name": "us_2_75in_ffar", "model": "us_2_75in_ffar", "type": "rocket"},
+    {"name": "us_300gal_drop_tank_with_f_16_fuse_pylon", "model": ["f_16a_block_10_netz_mod", "us_300gal_drop_tank"], "type": "drop_tank"},
+    {"name": "us_370gal_drop_tank", "model": "us_370gal_drop_tank", "type": "drop_tank"},
+    {"name": "us_500lb_mk_82_ldgp", "model": "us_500lb_mk_82_ldgp", "type": "bomb"},
+    {"name": "us_500lb_mk_82_snakeye", "model": "us_500lb_mk_82_snakeye_na", "type": "bomb"},
+    {"name": "us_agm_65b", "model": "us_agm_65b", "type": "missile"},
+    {"name": "us_aim_9l_sidewinder", "model": "us_aim_9l_sidewinder", "type": "missile"},
+    {"name": "us_cbu_58b_cluster_bomb", "model": "us_cbu_58b_cluster_bomb_na", "type": "bomb"},
+    {"name": "us_gpu_5a_pod", "model": "f_16a_block_10_netz_mod", "type": "gun_pod"},
+    {"name": "us_lau_117", "model": "f_16a_block_10_netz_mod", "type": "launcher"},
+    {"name": "us_lau_88", "model": "lau_88a", "type": "launcher"}
+  ]
+}

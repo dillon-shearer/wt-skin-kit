@@ -11,7 +11,7 @@ GAME = Path(r"C:\Program Files (x86)\Steam\steamapps\common\War Thunder")
 TOOL = ROOT / "tools" / "wt-unpack" / "bin" / "wt-unpack.exe"
 PACKS = ("content/base/res/aces.grp", "content/base/res/aircrafts/air.grp")
 TYPES = ("missile", "bomb", "rocket", "drop_tank", "countermeasure_pod", "gun_pod", "targeting_pod", "pylon", "launcher")
-AIRFRAME = ("interior", "inside", "cockpit", "seat", "glass", "flame", "gunfire", "rottex", "pilot", "_dmg")
+AIRFRAME = ("interior", "inside", "cockpit", "seat", "glass", "flame", "gunfire", "rottex", "pilot", "_dmg", "propmask")
 WORDS = (
     ("pylon", ("pylon",)),
     ("countermeasure_pod", ("aso", "bol_", "chaff", "flare", "phimat", "ale_", "sps_", "ecm", "jammer")),
