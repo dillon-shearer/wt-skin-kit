@@ -122,6 +122,12 @@ Do: list the mesh primitives with their bounds (glTF is X, Z up as Y, side as Z)
 found by their dark stock color. The preview also skips `_inside` textures, so speed brakes there show
 stock grey; the build paints them.
 
+**The build runs out of memory: "Unable to allocate ... GiB" right after the fragments line (Su-33).**
+Why: the model holds tiny marker cubes (1 cm) whose every face is mapped over the whole texture, so each
+face covers all texels. The log shows far more fragments than texels.
+Do: nothing per plane. The main skin bake drops triangles under 0.01 m2 that cover a tenth of the texture or
+more (`marker_tris` in `livery.py`). Part textures keep them, so built parts stay as built.
+
 **`wt-unpack model` says a store is not found.**
 Why: some stores are not in `aces.grp` but in `aircrafts/air.grp` (`alkan_tsc`, `us_bru61`, `b_8m`).
 Do: `stores.py` looks in both. By hand, try `air.grp`.
@@ -199,3 +205,4 @@ Plane tickets add a row here.
 | MiG-21 Bison, `mig-21_bison` | 4096 | template | `mig_21_bison`, `aircrafts/ussr_mig_21.grp` | `<prefix>_n` | [-4.80, 1.65], height 0.5 | [3.6, 0.2], [3.9, 0.38] | Intake shock cone, `whole` box X 6.2 to 7.8 | X 6.95 to 8.6, Z 0.3 to 0.45 | Petals X -5.1 to -4.7 | 0.573 m, 3.573 m | Delta with tailplanes: tailplanes plain black. Flap hinge about 0.75 m ahead of the trailing edge. Mirrored UVs on the nose sides ahead of X 4.75 and spine pieces |
 | F-16A Block 10 Netz, `f_16a_block_10_netz_mod` | 4096 | template | `f_16a_block_10_netz_mod`, `aircrafts/usa_f_16.grp` | `<prefix>_n` | [-5.0, 2.0], height 0.5 | [4.23, 0.29], [4.53, 0.47] | Radome seam X 6.28 | X 8.0 to 8.54, Z -0.28 to -0.15 | Petals X -6.3 to -5.25 | 1.091 m, 4.691 m | Wingtip AIM-9 rails typed `launcher`, plain black; outline not trimmed. Gear stowed in the mesh: tyres main X 0.01 to 0.68, nose X 1.72 to 2.2. Centerline 300 gal tank (tank and pylon in one texture) typed `drop_tank`. `f_16a_block_10_inside` added by hand. 24 parts |
 | Su-30MKK, `su_30mkk` | 64 x 64 | [4096, 4096] | `su_30mkk`, `aircrafts/air.grp` | `<prefix>_n` | [-4.4, 2.2], `y` 2.19, height 0.5: outer face of each fin | [5.8, 0.55], [6.1, 0.73]: under the rear cockpit, canopy glass from X 4.91 | Radome seam X 10.32 | X 12.95 to 13.85, Z -0.65 to -0.4 | One box round both engines, X -6.9 to -5.6 | 2.076 m, 7.236 m | Twin fins and twin engines. Swept flaperon Y 2.16 to 5.34, chord about 1.3 m. Nose wheels X 6.8 to 7.46 kept; the main gear on the skin texture is doors and struts. 55 parts: `su_27sm_inside` added by hand; cockpit textures (`su_30mk2v_venezuela_blister`, `su_30sm_1`) and propeller masks left out. Stores in `aces.grp` except `b_13`, `b_8m`, `mbd3_u6_68` (`aircrafts/air.grp`) |
+| Su-33, `su_33` | 4096 | template | `su_33`, `aircrafts/air.grp` | `<prefix>_n` | [-4.4, 2.2], `y` 2.19, height 0.5: outer face of each fin, as on the Su-30MKK | [7.4, 0.58], [7.7, 0.76]: under the single canopy, glass X 6.51 to 9.83, sill Z 0.83 | Radome seam X 10.25 | X 13.0 to 13.85, Z -0.6 to -0.3 | One box round both engines, X -6.9 to -5.6 | 2.075 m, 7.235 m; canard tips 3.215 m | Canards take the wing art. Template is full size (game `su_33_c` is 2048). Gear stowed in the mesh: nose wheels the only round primitive, X 7.11 to 7.73. Four 1 cm marker cubes mapped over the whole texture broke the bake (see above). 31 parts: `su_33_inside` added by hand. Stores in `aces.grp` except `b_13`, `b_8m`, `mbd3_u6_68` (`aircrafts/air.grp`) |

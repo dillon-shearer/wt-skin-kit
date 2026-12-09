@@ -307,7 +307,7 @@ def check_design(sel):
 
 
 def bake_main(cfg, ex, layers, tmpl, game_c, model_dir, gltf, prefix):
-    P, N, U, prim, normal_png = livery.load_mesh(gltf, f"{prefix}_c")
+    P, N, U, prim, normal_png = livery.load_mesh(gltf, f"{prefix}_c", drop_markers=True)
     H, W = tmpl.shape[:2]
     tri, pix, bary = livery.rasterize(U, W, H)
     log(f"{prefix}: {len(P)} triangles, {len(pix)} fragments on {len(np.unique(pix))} texels")

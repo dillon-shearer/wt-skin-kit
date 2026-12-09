@@ -1,0 +1,49 @@
+{
+  "model": "su_33",
+  "prefix": "su_33",
+  "design": "devil-company",
+  "fin_badge": {"center": [-4.4, 2.2], "y": 2.19, "height": 0.5, "max_offset": 0.2},
+  "lettering": {"text": "0OPS", "slashed_zero": true, "center": [7.4, 0.58], "height": 0.14, "max_offset": 0.7},
+  "kill_marks": {"count": 5, "start": [7.7, 0.76], "height": 0.09, "gap": 0.03, "max_offset": 0.7},
+  "accents": [
+    {"what": "nose cone", "min": [10.25, -0.8, -1.0], "max": [13.05, 0.8, 0.95]},
+    {"what": "pitot boom", "min": [13.0, -0.06, -0.6], "max": [13.85, 0.06, -0.3]}
+  ],
+  "keep": [
+    {"what": "nose wheels", "min": [7.08, -0.31, -0.43], "max": [7.76, 0.31, 0.23]},
+    {"what": "exhaust nozzle petals, both engines", "min": [-6.9, -1.85, -1.2], "max": [-5.6, 1.85, 0.15]}
+  ],
+  "parts": [
+    {"name": "su_33_inside", "model": "su_33"},
+    {"name": "apu_27", "model": "su_33", "type": "launcher"},
+    {"name": "apu_73", "model": "su_33", "type": "launcher"},
+    {"name": "b_8m", "model": "b_8m", "type": "rocket"},
+    {"name": "bd4_uskm_1_b", "model": "su_33"},
+    {"name": "fab_250m62", "model": "fab_250m62", "type": "bomb"},
+    {"name": "fuze_avu_evt", "model": ["fab_250m62", "su_ofab250"], "type": "bomb"},
+    {"name": "mbd3_u6_68", "model": "mbd3_u6_68", "type": "launcher"},
+    {"name": "su_27_pylon1_blue", "model": "su_33", "type": "pylon"},
+    {"name": "su_33_ecm_pod", "model": "su_33", "type": "countermeasure_pod"},
+    {"name": "su_33_pylon1", "model": "su_33", "type": "pylon"},
+    {"name": "su_33_pylon2", "model": "su_33", "type": "pylon"},
+    {"name": "su_b13_l", "model": "b_13", "type": "rocket"},
+    {"name": "su_bdz_uskm_s_a", "model": "su_33"},
+    {"name": "su_dbz_uskm_adapter", "model": "su_33", "type": "launcher"},
+    {"name": "su_dz_um", "model": "su_33"},
+    {"name": "su_fab_500m_62t", "model": "su_fab_500m_62t", "type": "bomb"},
+    {"name": "su_fab_500sh", "model": "su_fab_500sh_na", "type": "bomb"},
+    {"name": "su_o_25_l_pod", "model": "su_33"},
+    {"name": "su_ofab100_120", "model": "su_ofab100_120", "type": "bomb"},
+    {"name": "su_ofab250", "model": "su_ofab250", "type": "bomb"},
+    {"name": "su_ofab_250sh", "model": "su_ofab_250sh_na", "type": "bomb"},
+    {"name": "su_pbs_pylon", "model": "su_33", "type": "pylon"},
+    {"name": "su_r_27er_27et_missile", "model": ["su_r_27er_missile", "su_r_27et_missile"], "type": "missile"},
+    {"name": "su_r_73", "model": "su_r_73", "type": "missile"},
+    {"name": "su_rbk_500_ptab_1m_cluster_bomb", "model": "su_rbk_500_ptab_1m_cluster_bomb_na", "type": "bomb"},
+    {"name": "su_rbk_500_shoab_vrz_cluster_bomb", "model": "su_rbk_500_shoab_vrz_fairing_cluster_bomb_na", "type": "bomb"},
+    {"name": "su_s_13_rocket", "model": "su_s_13of_rocket", "type": "rocket"},
+    {"name": "su_s_25_rocket", "model": ["su_s_25o_rocket", "su_s_25of_rocket", "su_s_25ofm_rocket"], "type": "rocket"},
+    {"name": "su_s_8", "model": "su_s_8ko_rocket", "type": "rocket"},
+    {"name": "su_zb_500", "model": "su_zb_500", "type": "bomb"}
+  ]
+}

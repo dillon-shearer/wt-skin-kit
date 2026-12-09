@@ -2,5 +2,6 @@
   {"plane": "f_16a_block_10_netz_mod", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "9f19e877e198c2b9d143e6f2682f28c84cc32f7c05479cdb188eccda05a1d3ca"},
   {"plane": "mig-21_bison", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "bc5aa57a2b3104e4ca7467f6723d6e66a4b7e6eb2d274c3e53e176d66bc9a2bf"},
   {"plane": "saab_jas39c_south_africa", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "f16ae8be9d68355809f0655cfd3ba2243894e6d415e92fb7bc4e0bfad4ff27fe"},
-  {"plane": "su_30mkk", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "4cc0d4f1e903cd2578866eacc66e0d7a9d16076fc3db1c47561b74df4a342f04"}
+  {"plane": "su_30mkk", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "4cc0d4f1e903cd2578866eacc66e0d7a9d16076fc3db1c47561b74df4a342f04"},
+  {"plane": "su_33", "design": "devil-company", "name": "Devil Company", "version": 5, "date": "2026-12-08", "sha256": "d7b82815d358328eaa918438c466a5d63c635617551071c3a79145b5d7916732"}
 ]
